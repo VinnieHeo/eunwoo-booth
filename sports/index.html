@@ -230,7 +230,7 @@ function collide(a,b,ra,rb,ma,mb,e){const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,
   const j=-(1+e)*rv/(1/ma+1/mb);a.vx-=j*nx/ma;a.vz-=j*nz/ma;b.vx+=j*nx/mb;b.vz+=j*nz/mb;return -rv}
 function stepBowl(dt){const b=W.ball,live=W.pins.filter(p=>!p.gone);
   if(b.active){b.x+=b.vx*dt;b.z+=b.vz*dt;b.m.rotation.x+=b.vz*dt/BALL_R;
-    if(!b.gutter&&b.z>-12&&Math.abs(b.x)>1.1-BALL_R*.3){b.gutter=true;b.x=Math.sign(b.x)*1.25;b.vx=0;say('도랑이에요!')}
+    if(!b.gutter&&b.z>-12&&Math.abs(b.x)>1.1-BALL_R*.3){b.gutter=true;b.x=Math.sign(b.x)*1.25;b.vx=0;say('거터! 도랑에 빠졌어요')}
     if(Math.abs(b.x)>1.25){b.x=Math.sign(b.x)*1.25;b.vx=0}if(b.z<-15.6){b.active=false;b.m.visible=false}
     if(!b.gutter)live.forEach(p=>{if(collide(b,p,BALL_R,PIN_R,BP.M,1.5,.4)>BP.bt)topple(p,p.x-b.x,p.z-b.z)})}
   for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const p=live[i],q=live[j];const r=collide(p,q,PIN_R,PIN_R,1.5,1.5,.5);
@@ -272,7 +272,7 @@ function stepCurl(dt){const st=W.stones.filter(s=>!s.out);
 function pts(s){if(s.out)return 0;const d=Math.hypot(s.x,s.z-HZ);return d<=.6?3:d<=1.2?2:d<=1.8+ST_R?1:0}
 
 function endCurl(){S.phase='wait';const s=W.cur;M.players[cur.i].sc.push(1);
-  if(s.out)say('밖으로 나갔어요!');else{const p=pts(s);say(p===3?'한가운데! 3점':p?`${p}점 자리!`:'잘했어요!',p===3)}laneDone()}
+  if(s.out)say('밖으로 나갔어요!');else{const p=pts(s);say(p===3?'하우스 한가운데! 3점':p?`${p}점 자리!`:'잘했어요!',p===3)}laneDone()}
 
 /* ---------- 새 종목 ---------- */
 const gs=()=>(Math.random()+Math.random()+Math.random()-1.5)/1.5;
@@ -304,7 +304,7 @@ SP.arch={name:'양궁',act:'hand',
   aimView(dt){W.sway+=dt;W.ax=S.aim*1.25;W.ay=1.4+Math.sin(W.sway*1.5)*.55;W.arrow.position.set(W.ax,W.ay,-9.9)},
   launch(){W.tx=W.ax+gs()*.1;W.ty=W.ay+gs()*.1;const a=stick(.8,'#8a5a2b','#666');W.shots.push(a);fly(a,new THREE.Vector3(0,1.5,.6),new THREE.Vector3(W.tx,W.ty,-9.94),.55,.12);noise(.4,3000,.3)},
   score(x,y){const d=Math.hypot(x,y-1.4);return d<1?5-Math.floor(d/.2):0},
-  tick(dt){if(S.phase==='roll'){const F=W.fly;if(!F.done){if(flyStep(dt,1)){F.done=true;S.rollT=0;const p=this.score(W.tx,W.ty);hitSound();S.res=[p,p===5?'한가운데! 5점':p?p+'점!':'아깝다!',p===5]}}else{S.rollT+=dt;if(S.rollT>1.1)endShot()}}
+  tick(dt){if(S.phase==='roll'){const F=W.fly;if(!F.done){if(flyStep(dt,1)){F.done=true;S.rollT=0;const p=this.score(W.tx,W.ty);hitSound();S.res=[p,p===5?'과녁 한가운데! 5점':p?p+'점!':'과녁을 벗어났어요',p===5]}}else{S.rollT+=dt;if(S.rollT>1.1)endShot()}}
     if(S.phase==='roll'||S.phase==='wait'){camPos.set(W.tx*.4,1.5,-6.6);camLook.set(W.tx*.6,1.4,-10)}else{camPos.set(0,1.6,3);camLook.set(0,1.4,-10)}}};
 SP.tuho={name:'투호',act:'hand',ak:.2,
   build(){baseScene('#ffe9c7',40);ground('#e3b07a',texCanvas(256,256,g=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#d9a66c':'#e8bb85';g.fillRect(0,i*32,256,32)}}),16,20,-4);
@@ -318,7 +318,7 @@ SP.tuho={name:'투호',act:'hand',ak:.2,
   launch(){const x=S.aim*.9+gs()*.28,z=-4.5+gs()*.4;W.ok=Math.hypot(x,z+4.5)<.17;const a=stick(.75,'#7a4a1c','#d23c3c');W.sticks.push(a);
     fly(a,new THREE.Vector3(0,1.3,0),new THREE.Vector3(W.ok?0:x,W.ok?.58:.03,W.ok?-4.5:z),1,1.3);noise(.5,800,.2)},
   tick(dt){if(S.phase==='roll'){const F=W.fly;if(!F.done){if(flyStep(dt,1)){F.done=true;S.rollT=0;const o=F.obj,p=o.position;
-        if(W.ok){o.lookAt(p.x+.05,p.y+10,p.z);tones([[880,0,.15],[1175,.1,.25]]);S.res=[1,'쏙! 들어갔어요!',1]}else{o.lookAt(p.x+1,p.y,p.z-.3);noise(.15,1500,.3);S.res=[0,'아깝다!',0]}}}
+        if(W.ok){o.lookAt(p.x+.05,p.y+10,p.z);tones([[880,0,.15],[1175,.1,.25]]);S.res=[1,'쏙! 들어갔어요!',1]}else{o.lookAt(p.x+1,p.y,p.z-.3);noise(.15,1500,.3);S.res=[0,'항아리 밖이에요',0]}}}
       else{S.rollT+=dt;if(S.rollT>1.1)endShot()}}
     if(S.phase==='roll'||S.phase==='wait'){camPos.set(0,1.7,-1.4);camLook.set(0,.4,-4.5)}else{camPos.set(0,1.5,1.8);camLook.set(0,.5,-4.5)}}};
 SP.hoop={name:'농구',act:'push',ak:.19,
@@ -332,7 +332,7 @@ SP.hoop={name:'농구',act:'push',ak:.19,
   prep(){W.ball.position.set(0,1.6,.3)},
   launch(){W.x=S.aim*.8+gs()*.28;W.z=-4.2+gs()*.36;W.ok=Math.hypot(W.x,W.z+4.2)<.16;fly(W.ball,new THREE.Vector3(0,1.7,.2),new THREE.Vector3(W.ok?0:W.x,3.12,W.ok?-4.2:W.z),1.1,1.5);noise(.3,600,.2)},
   tick(dt){if(S.phase==='roll'){const F=W.fly;if(!F.done){W.ball.rotation.x-=dt*8;if(flyStep(dt)){F.done=true;S.rollT=0;
-        if(W.ok){tones([[784,0,.15],[1047,.12,.25]]);S.res=[1,'골인!',1];W.after={vx:0,vy:-1,vz:0}}else{noise(.15,900,.4);S.res=[0,'아깝다!',0];W.after={vx:W.x*1.5+(Math.random()-.5),vy:1.5,vz:1.2}}}}
+        if(W.ok){tones([[784,0,.15],[1047,.12,.25]]);S.res=[1,'골인!',1];W.after={vx:0,vy:-1,vz:0}}else{noise(.15,900,.4);S.res=[0,'림에 맞고 나왔어요',0];W.after={vx:W.x*1.5+(Math.random()-.5),vy:1.5,vz:1.2}}}}
       else{S.rollT+=dt;bounce(W.ball.position,W.after,dt,.12);if(S.rollT>1.4)endShot()}}
     camPos.set(0,1.8,2.6);camLook.set(0,2.5,-4.2)}};
 SP.kick={name:'승부차기',act:'kick',ak:.26,
@@ -367,7 +367,7 @@ SP.snow={name:'눈덩이 던지기',act:'hand',ak:.34,
   launch(){W.x=S.aim*2.8+gs()*.15;W.ball.visible=true;fly(W.ball,new THREE.Vector3(.3,1.4,.3),new THREE.Vector3(W.x,1.1,-8),.75,.9);noise(.25,700,.2)},
   tick(dt){W.t+=dt;W.men.forEach(m=>{if(!m.hit)m.x=m.b+Math.sin(W.t*m.sp+m.ph)*.7;m.g.position.x=m.x;if(m.hit)m.g.rotation.x=lerp(m.g.rotation.x,-1.45,Math.min(1,dt*6))});
     if(S.phase==='roll'){const F=W.fly;if(!F.done){if(flyStep(dt)){F.done=true;S.rollT=0;W.ball.visible=false;const m=W.men.find(m=>!m.hit&&Math.abs(m.x-W.x)<.58);
-        if(m){m.hit=1;noise(.3,2000,.5);S.res=[1,'맞았어요!',1]}else{noise(.2,1200,.2);S.res=[0,'아깝다!',0]}}}else{S.rollT+=dt;if(S.rollT>1.1)endShot()}}
+        if(m){m.hit=1;noise(.3,2000,.5);S.res=[1,'맞았어요!',1]}else{noise(.2,1200,.2);S.res=[0,'빗나갔어요',0]}}}else{S.rollT+=dt;if(S.rollT>1.1)endShot()}}
     camPos.set(0,1.6,3);camLook.set(0,1,-8)}};
 const ACT={bowl:'hand',curl:'hand',arch:'hand',tuho:'hand',hoop:'push',kick:'kick',snow:'hand'};
 const GNAME={bowl:'볼링',curl:'컬링',arch:'양궁',tuho:'투호',hoop:'농구',kick:'승부차기',snow:'눈덩이 던지기'};
@@ -450,7 +450,7 @@ function countdown(){if(M.started)return;M.started=true;lanes.forEach(l=>{l.S.ph
   ['3','2','1'].forEach((n,i)=>later(()=>{sayAll(n);tones([[523,0,.3]])},2000+i*1300));
   later(()=>{sayAll('출발!');tones([[1047,0,.4]]);lanes.forEach(l=>{use(l);startAim()})},2000+3*1300)}
 function laneDone(){const l=cur;S.k++;board();
-  if(S.k<S.limit){laterL(l,()=>{say(M.game==='bowl'?'다음 공!':M.game==='curl'?'다음 스톤!':SP[M.game]&&SP[M.game].run?'다음 판!':'다음 차례!');hint('준비~');laterL(l,()=>{prep();startAim()},1200)},2000);return}
+  if(S.k<S.limit){laterL(l,()=>{say(TERMS[M.game].next);hint('준비~');laterL(l,()=>{prep();startAim()},1200)},2000);return}
   S.phase='done';laterL(l,()=>hint(M.split?'다 했어요! 친구를 기다려요':'끝!'),1800);
   if(lanes.every(x=>x.S.phase==='done'))later(matchEnd,2400)}
 function matchEnd(){if(!M||M.ended)return;
@@ -469,7 +469,7 @@ function tap(e,li){audio();if(!M||M.ended||M.guide)return;if(!M.started)return c
 function throwIt(){S.phase='roll';S.rollT=0;W.arrow.visible=false;
   if(S.game==='bowl'){const a=S.aim*.075,v=BALL_V,b=W.ball;b.x=S.posX;const a2=a+(Math.random()-.5)*2*BP.noise;b.vx=Math.sin(a2)*v;b.vz=-Math.cos(a2)*v;b.active=true;noise(1.6,260,.45);hint('데굴데굴~')}
   else if(S.game==='curl'){const a=S.aim*.07,v=4.7+(Math.random()-.5)*.25,s=makeStone(cur.i);s.x=S.posX;s.vx=Math.sin(a)*v;s.vz=-Math.cos(a)*v;W.stones.push(s);W.cur=s;noise(1,500,.25);
-    hint('쓰~윽')}else{SP[S.game].launch();hint(S.game==='kick'?'뻥!':'슝~')}}
+    hint('쓰~윽')}else{SP[S.game].launch();hint(TERMS[S.game].go)}}
 function update(dt){S.since=(S.since||0)+dt;const P=cur.P;
   if(S.phase==='aim'){if(camOn){if(P.found){const k=Math.min(1,dt*2.5),bw=S.game==='bowl',lim=bw?.8:1.2;
         const px=M.split||!['bowl','curl'].includes(S.game)?0:Math.max(-lim,Math.min(lim,(P.x-.5)*(bw?2.6:3.6)));S.posX+=(px-S.posX)*k;
@@ -488,19 +488,29 @@ function update(dt){S.since=(S.since||0)+dt;const P=cur.P;
     else if(S.phase==='roll'||S.phase==='wait'){camPos.set(0,6,-14.2);camLook.set(0,0,-20.2)}else{camPos.set(0,1.7,3.4);camLook.set(0,0,-10)}}
   else SP[S.game].tick(dt);
   const k=1-Math.pow(.03,dt);cur.cam.position.lerp(camPos,k);lookCur.lerp(camLook,k);cur.cam.lookAt(lookCur)}
-const UNIT=g=>g==='bowl'||(SP[g]&&SP[g].run)?'개':'점';
+const TERMS={
+  bowl:{solo:'5번 굴리기',next:'다음 공!',go:'데굴데굴~',fmt:n=>n+'개',end:n=>`핀을 ${n}개 쓰러뜨렸어요!`},
+  curl:{solo:'스톤 5개',next:'다음 스톤!',go:'쓰~윽',fmt:n=>n+'점',end:n=>`${n}점을 얻었어요!`},
+  arch:{solo:'화살 5발',next:'다음 화살!',go:'슝~',fmt:n=>n+'점',end:n=>`과녁에서 ${n}점을 맞혔어요!`},
+  tuho:{solo:'화살 5개 던지기',next:'다음 화살!',go:'휘익~',fmt:n=>n+'개',end:n=>`항아리에 ${n}개 넣었어요!`},
+  hoop:{solo:'자유투 5번',next:'다음 슛!',go:'슛~',fmt:n=>n+'골',end:n=>`${n}골을 넣었어요!`},
+  kick:{solo:'킥 5번',next:'다음 킥!',go:'뻥!',fmt:n=>n+'골',end:n=>`${n}골을 넣었어요!`},
+  snow:{solo:'눈덩이 5개',next:'다음 눈덩이!',go:'휙~',fmt:n=>n+'번',end:n=>`눈사람을 ${n}번 맞혔어요!`},
+  ski:{solo:'30초 한 판',duo:'나란히 30초',next:'다음 판!',go:'',fmt:n=>`깃발 ${n}개`,end:n=>`깃발 ${n}개를 통과했어요!`},
+  board:{solo:'30초 한 판',duo:'나란히 30초',next:'다음 판!',go:'',fmt:n=>`별 ${n}개`,end:n=>`별 ${n}개를 모았어요!`}};
+const TOT=(g,n)=>TERMS[g].fmt(n);
 function board(){if(!M)return;const g=M.game,np=M.players.length;
   $('board').innerHTML=M.players.map((pl,i)=>{const l=lanes[i],slots=l?l.S.limit:M.per;let cells='';
-    if(M.practice)return `<div class="prow"><span class="tot">연습 중 · ${pl.sc.length}번 · ${total(i)}${UNIT(g)}</span></div>`;
+    if(M.practice)return `<div class="prow"><span class="tot">연습 중 · ${pl.sc.length}번 · ${TOT(g,total(i))}</span></div>`;
     for(let j=0;j<slots;j++){const v=pl.sc[j];cells+=g==='bowl'?`<div class="fr"><small>${j+1}</small><b>${v==null?'':v===10?'★':v}</b></div>`:(g==='arch'||SP[g]&&SP[g].run)?`<div class="fr"><small>${SP[g]&&SP[g].run?SP[g].unit:j+1}</small><b>${v==null?'':v}</b></div>`:g==='curl'?`<span class="dot ${i?'b':'p'} ${v!=null?'used':''}"></span>`:`<span class="sh ${v==null?'':v?'ok':'no'}">${v==null?'':v?'○':'✕'}</span>`}
-    return `<div class="prow">${np>1?`<span class="pn ${i?'b':'p'}">${esc(pl.name)}</span>`:''}${cells}<span class="tot">${total(i)}${UNIT(g)}</span></div>`}).join('')}
+    return `<div class="prow">${np>1?`<span class="pn ${i?'b':'p'}">${esc(pl.name)}</span>`:''}${cells}<span class="tot">${TOT(g,total(i))}</span></div>`}).join('')}
 function btn(t,fn,alt){const b=document.createElement('button');b.className='big'+(alt?' alt':'');b.textContent=t;b.onclick=fn;return b}
-function finish(){const g=M.game,u=UNIT(g),ps=M.players,tt=ps.map((_,i)=>total(i));clearGame();cheer();const eb=$('endBtns');eb.innerHTML='';$('trophy').hidden=true;$('endSub').textContent='';
+function finish(){const g=M.game,ps=M.players,tt=ps.map((_,i)=>total(i));clearGame();cheer();const eb=$('endBtns');eb.innerHTML='';$('trophy').hidden=true;$('endSub').textContent='';
   if(ps.length===1){const t=tt[0];const top={bowl:40,curl:9,arch:18,ski:13,board:10}[g]||4;$('endTitle').textContent=t>=top?GNAME[g]+' 왕!':'잘했어요!';
-    $('endScore').textContent=g==='bowl'?`${ps[0].name}, 핀을 ${t}개 쓰러뜨렸어요!`:g==='ski'?`${ps[0].name}, 깃발 ${t}개를 통과했어요!`:g==='board'?`${ps[0].name}, 별 ${t}개를 모았어요!`:`${ps[0].name}, ${t}점을 모았어요!`;
+    $('endScore').textContent=`${ps[0].name}, ${TERMS[g].end(t)}`;
     eb.append(btn('한 번 더',()=>startMatch(ps.map(p=>p.name))),btn('처음으로',toMenu,1))}
   else{const a=tt[0],b=tt[1];let w=a>b?0:b>a?1:(Math.random()<.5?0:1);
-    $('endScore').textContent=`${ps[0].name} ${a}${u} : ${b}${u} ${ps[1].name}`;if(M.ot)$('endSub').textContent=`연장전 ${M.ot}번 끝에 결정!`;
+    $('endScore').textContent=`${ps[0].name} ${TOT(g,a)} : ${TOT(g,b)} ${ps[1].name}`;if(M.ot)$('endSub').textContent=`연장전 ${M.ot}번 끝에 결정!`;
     if(G.mode==='tour'){const m=T.cur,fin=T.rounds[m.r].length===2;T.rounds[m.r+1][m.j]=w?m.b:m.a;T.scores[m.r][m.j]=[a,b];T.played++;
       if(fin)T.champ={name:ps[w].name,runner:ps[1-w].name};
       $('endTitle').textContent=`${ps[w].name} ${fin?'우승!':'다음 판 진출!'}`;eb.append(btn(fin?'우승 화면 보기':'대진표 보기',fin?showChamp:showBracket))}
@@ -509,7 +519,7 @@ function finish(){const g=M.game,u=UNIT(g),ps=M.players,tt=ps.map((_,i)=>total(i
 const SCREENS=['menu','modes','count','names','bracket','end'];
 function show(id){SCREENS.forEach(x=>$(x).hidden=x!==id)}
 let G={game:'bowl',mode:'solo'},T=null;
-function pickGame(g){G.game=g;$('modeTitle').textContent=GNAME[g];show('modes');if($('useCam').checked&&!camOn)startCam()}
+function pickGame(g){G.game=g;$('modeTitle').textContent=GNAME[g];document.querySelector('.card.m.solo span').textContent=TERMS[g].solo;document.querySelector('.card.m.duo span').textContent=TERMS[g].duo||'나란히 3번씩';show('modes');if($('useCam').checked&&!camOn)startCam()}
 function pickMode(m){G.mode=m;if(m==='practice')return startMatch(['연습']);if(m==='tour')return show('count');nameScreen(m==='solo'?1:2)}
 function nameScreen(n){const gr=$('nameGrid');gr.className='ngrid'+(n===1?' one':n===2?' two':'');gr.innerHTML='';
   for(let i=0;i<n;i++){const d=document.createElement('div'),sp=document.createElement('span'),inp=document.createElement('input');sp.textContent=i+1;inp.id='nm'+i;inp.maxLength=8;inp.placeholder='친구 '+(i+1);inp.setAttribute('aria-label',(i+1)+'번 이름');
