@@ -408,7 +408,7 @@ function runTick(dt){const sp=SP[S.game],P=cur.P,run=S.phase==='run';
     if(sp.jump){if(camOn){if(!P.handUp)S.armed=true;if(S.armed&&P.handUp){S.armed=false;S.jumpReq=true}}if(S.jumpReq&&W.y<=0&&!W.crash){W.vy=5.2;tones([[880,0,.12]])}S.jumpReq=false}
     S.t-=dt;}
   const v=run&&!W.crash?sp.speed:run?0:0;
-  if(W.crash>0){W.crash-=dt;W.pl.rotation.z=lerp(W.pl.rotation.z,1.3,Math.min(1,dt*10));if(W.crash<=0)W.pl.rotation.z=0}
+  if(W.crash>0){W.crash-=dt;W.pl.rotation.z=lerp(W.pl.rotation.z,1.3,Math.min(1,dt*10));if(W.crash<=0){W.crash=0;W.pl.rotation.z=0}}
   else if(run){W.x=Math.max(-4.2,Math.min(4.2,W.x+S.aim*4.3*dt));W.pl.rotation.z=-S.aim*.25;W.pl.rotation.y=-S.aim*.35}
   if(W.y>0||W.vy>0){W.vy-=12*dt;W.y=Math.max(0,W.y+W.vy*dt);if(W.y===0)W.vy=0}
   W.pl.position.set(W.x,W.y,0);
