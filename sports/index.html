@@ -372,7 +372,7 @@ SP.snow={name:'눈덩이 던지기',act:'hand',ak:.34,
 const ACT={bowl:'hand',curl:'hand',arch:'hand',tuho:'hand',hoop:'push',kick:'kick',snow:'hand'};
 const GNAME={bowl:'볼링',curl:'컬링',arch:'양궁',tuho:'투호',hoop:'농구',kick:'승부차기',snow:'눈덩이 던지기'};
 
-/* ---------- 스키·스노보드 (30초 달리기) ---------- */
+/* ---------- 스키·스노보드 (60초 달리기) ---------- */
 let holdX=null;const KEYS={};
 function runBuild(kind){baseScene('#dff1ff',70);ground('#ffffff',null,80,140,-50);
   const pl=new THREE.Group(),c=kind==='ski'?'#ff5fa2':'#3fb6ff';
@@ -423,10 +423,10 @@ function runTick(dt){const sp=SP[S.game],P=cur.P,run=S.phase==='run';
   if(run){hint(`남은 시간 ${Math.max(0,Math.ceil(S.t))}초 · ${sp.unit} ${S.score}개`);
     if(S.t<=0){S.phase='roll';const n=S.score;S.res=[n,`${sp.unit} ${n}개!`,n>=sp.goal];endShot()}}
   camPos.set(W.x*.6,2.8,5.5);camLook.set(W.x*.6,.5,-12)}
-function runStart(){runClear();S.phase='run';S.t=30;S.score=0;S.aim=0;S.armed=false;S.jumpReq=false;
+function runStart(){runClear();S.phase='run';S.t=60;S.score=0;S.aim=0;S.armed=false;S.jumpReq=false;
   hint(camOn?(SP[S.game].jump?'몸을 기울여 방향! 손 번쩍 점프!':'몸을 기울여 깃발 사이로!'):(SP[S.game].jump?'아래쪽 왼쪽·오른쪽을 누르고 있으면 이동, 위쪽을 톡 하면 점프':'화면 왼쪽·오른쪽을 누르고 있으면 그쪽으로 가요'))}
-SP.ski={name:'스키',act:'lean',run:true,unit:'깃발',speed:8,goal:13,build(){runBuild('ski')},prep(){runClear()},start:runStart,tick:runTick};
-SP.board={name:'스노보드',act:'hand',run:true,jump:true,unit:'별',speed:7,goal:10,build(){runBuild('board')},prep(){runClear()},start:runStart,tick:runTick};
+SP.ski={name:'스키',act:'lean',run:true,unit:'깃발',speed:8,goal:30,build(){runBuild('ski')},prep(){runClear()},start:runStart,tick:runTick};
+SP.board={name:'스노보드',act:'hand',run:true,jump:true,unit:'별',speed:7,goal:23,build(){runBuild('board')},prep(){runClear()},start:runStart,tick:runTick};
 ACT.ski='lean';ACT.board='hand';GNAME.ski='스키';GNAME.board='스노보드';
 
 /* ---------- 공통 진행 ---------- */
@@ -496,8 +496,8 @@ const TERMS={
   hoop:{solo:'자유투 5번',next:'다음 슛!',go:'슛~',fmt:n=>n+'골',end:n=>`${n}골을 넣었어요!`},
   kick:{solo:'킥 5번',next:'다음 킥!',go:'뻥!',fmt:n=>n+'골',end:n=>`${n}골을 넣었어요!`},
   snow:{solo:'눈덩이 5개',next:'다음 눈덩이!',go:'휙~',fmt:n=>n+'번',end:n=>`눈사람을 ${n}번 맞혔어요!`},
-  ski:{solo:'30초 한 판',duo:'나란히 30초',next:'다음 판!',go:'',fmt:n=>`깃발 ${n}개`,end:n=>`깃발 ${n}개를 통과했어요!`},
-  board:{solo:'30초 한 판',duo:'나란히 30초',next:'다음 판!',go:'',fmt:n=>`별 ${n}개`,end:n=>`별 ${n}개를 모았어요!`}};
+  ski:{solo:'60초 한 판',duo:'나란히 60초',next:'다음 판!',go:'',fmt:n=>`깃발 ${n}개`,end:n=>`깃발 ${n}개를 통과했어요!`},
+  board:{solo:'60초 한 판',duo:'나란히 60초',next:'다음 판!',go:'',fmt:n=>`별 ${n}개`,end:n=>`별 ${n}개를 모았어요!`}};
 const TOT=(g,n)=>TERMS[g].fmt(n);
 function board(){if(!M)return;const g=M.game,np=M.players.length;
   $('board').innerHTML=M.players.map((pl,i)=>{const l=lanes[i],slots=l?l.S.limit:M.per;let cells='';
@@ -506,7 +506,7 @@ function board(){if(!M)return;const g=M.game,np=M.players.length;
     return `<div class="prow">${np>1?`<span class="pn ${i?'b':'p'}">${esc(pl.name)}</span>`:''}${cells}<span class="tot">${TOT(g,total(i))}</span></div>`}).join('')}
 function btn(t,fn,alt){const b=document.createElement('button');b.className='big'+(alt?' alt':'');b.textContent=t;b.onclick=fn;return b}
 function finish(){const g=M.game,ps=M.players,tt=ps.map((_,i)=>total(i));clearGame();cheer();const eb=$('endBtns');eb.innerHTML='';$('trophy').hidden=true;$('endSub').textContent='';
-  if(ps.length===1){const t=tt[0];const top={bowl:40,curl:9,arch:18,ski:13,board:10}[g]||4;$('endTitle').textContent=t>=top?GNAME[g]+' 왕!':'잘했어요!';
+  if(ps.length===1){const t=tt[0];const top={bowl:40,curl:9,arch:18,ski:30,board:23}[g]||4;$('endTitle').textContent=t>=top?GNAME[g]+' 왕!':'잘했어요!';
     $('endScore').textContent=`${ps[0].name}, ${TERMS[g].end(t)}`;
     eb.append(btn('한 번 더',()=>startMatch(ps.map(p=>p.name))),btn('처음으로',toMenu,1))}
   else{const a=tt[0],b=tt[1];let w=a>b?0:b>a?1:(Math.random()<.5?0:1);
