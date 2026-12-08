@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마음이 자라, 어른이 되면</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet and tender, the book is the only thing that matters
+   IDEA: a real picture book lying open on a pale grey reading table, pages turning over the spine
+   PICTURE: the open spread with a soft gutter shadow and stacks of page edges
+   COLOUR and TYPE: pale grey gradient ground, white pages, sky-blue accent from the book's own title; Jua + Gowun Dodum
+   LAYOUT: book centred and as big as fits, curved arrows at its bottom corners, a slim reading bar underneath */
+:root{color-scheme:light;--ink:#2d3a45;--acc:#00aee0;--accd:#0090bb;--t:.85s}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 "Gowun Dodum",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;
+ background:linear-gradient(160deg,rgba(255,255,255,.7) 0 18%,transparent 18.2%),linear-gradient(200deg,transparent 0 62%,rgba(255,255,255,.45) 62.2% 74%,transparent 74.2%),linear-gradient(135deg,#f6f6f6,#e3e3e3)}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:clamp(10px,3vh,40px) clamp(48px,6vw,90px) 6px;container-type:size}
+.wrap{position:relative;width:min(100cqw,calc(100cqh * 2))}
+.wrap.single{width:min(100cqw,100cqh)}
+.book{position:relative;aspect-ratio:2/1;perspective:4200px;transition:transform var(--t) ease;user-select:none;touch-action:pan-y}
+.single .book{aspect-ratio:1/1}
+.book.cover{transform:translateX(-25%)}
+.single .book.cover{transform:none}
+.half,.leaf{position:absolute;top:0;height:100%;width:50%}
+.single .half,.single .leaf{width:100%}
+.half.l{left:0}.half.r{left:50%}
+.single .half.l{display:none}.single .half.r{left:0}
+.pg-img{position:absolute;inset:0;background:#fff;overflow:hidden}
+.pg-img img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
+.pg-img.empty{visibility:hidden}
+.shadowL::after,.shadowR::after{content:"";position:absolute;top:0;bottom:0;width:9%;pointer-events:none}
+.shadowL::after{right:0;background:linear-gradient(90deg,transparent,rgba(0,0,0,.05) 55%,rgba(0,0,0,.17))}
+.shadowR::after{left:0;background:linear-gradient(270deg,transparent,rgba(0,0,0,.05) 55%,rgba(0,0,0,.17))}
+.single .shadowR::after{width:3%;opacity:.6}
+.base{box-shadow:0 16px 30px -12px rgba(0,0,0,.25)}
+.leaf{transform-style:preserve-3d;z-index:3;display:none}
+.leaf.on{display:block}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{transform:rotateY(180deg)}
+.shade{position:absolute;inset:0;pointer-events:none;opacity:0}
+.face.front .shade{background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.05) 60%,rgba(255,255,255,.15))}
+.face.back .shade{background:linear-gradient(270deg,rgba(0,0,0,.35),rgba(0,0,0,.05) 60%,rgba(255,255,255,.15))}
+.leaf.turning .shade{animation:sh var(--t) ease}
+@keyframes sh{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
+.edges{position:absolute;top:5px;bottom:3px;right:-7px;width:8px;pointer-events:none;background:repeating-linear-gradient(90deg,#fff 0 1px,#c4c4c4 1px 2px);border-radius:0 2px 2px 0}
+.edges.l{right:auto;left:-7px;transform:scaleX(-1)}
+.hit{position:absolute;top:0;bottom:0;width:50%;z-index:4;cursor:pointer;background:transparent;border:0;padding:0}
+.hit.p{left:0}.hit.n{right:0}
+.arw{position:absolute;bottom:-6px;width:44px;height:44px;border:0;background:transparent;cursor:pointer;color:#333;display:grid;place-items:center;border-radius:50%;z-index:5}
+.arw svg{width:30px;height:30px}
+.arw:hover{background:rgba(0,0,0,.06)}
+.arw:disabled{opacity:.2;cursor:default}
+.prev{left:-54px}.next{right:-54px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;padding:10px 14px 12px}
+.who{font:400 17px Jua,sans-serif;color:var(--accd);min-width:9em;text-align:right}
+.play{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border:0;border-radius:999px;background:var(--acc);color:#fff;font:400 18px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--accd)}
+.play:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accd)}
+.play[disabled]{opacity:.35;cursor:default}
+.play.on{background:#ff7aa2;box-shadow:0 4px 0 #e0577f}
+.tgl{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #c9c9c9;background:rgba(255,255,255,.8);color:var(--ink);font:15px "Gowun Dodum";cursor:pointer}
+.tgl[aria-pressed=true]{border-color:var(--acc);color:var(--accd);background:#fff}
+.pg{font-size:14px;opacity:.6;min-width:6em}
+.note{font-size:13px;opacity:.6;text-align:center;margin:-6px 0 10px;min-height:1em}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media(max-width:600px){.stage{padding:8px 10px 4px}.prev{left:0;bottom:-50px}.next{right:0;bottom:-50px}.who{min-width:0;width:100%;text-align:center}.pg{display:none}.edges{display:none}.bar{padding-top:16px}}
+body{height:100dvh}
+.fs{display:none}
+.fs.ok{display:inline-flex;align-items:center}
+@media (orientation:landscape) and (max-height:520px){
+ .stage{padding:2px 46px}
+ .bar{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);padding:4px 6px;gap:6px;flex-wrap:nowrap;z-index:9;background:rgba(255,255,255,.88);border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:opacity .35s,transform .35s}
+ .bar.barHide{opacity:0;pointer-events:none;transform:translate(-50%,12px)}
+ .play{min-height:36px;font-size:15px;padding:0 14px;box-shadow:0 3px 0 var(--accd)}
+ .tgl{min-height:36px;font-size:13px;padding:0 10px;white-space:nowrap}
+ .who,.pg,.note,.edges{display:none}
+ .arw{bottom:50%;transform:translateY(50%)}
+ .prev{left:-44px}.next{right:-44px}
+}
+}
+:fullscreen body,:-webkit-full-screen body{background:#ececec}
+.kk{display:none;position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:20;align-items:center;gap:8px;padding:6px 8px 6px 14px;background:#fff;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.2);font-size:14px;white-space:nowrap;max-width:calc(100vw - 16px)}
+.kk.on{display:flex}
+.kk a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#fee500;color:#191919;font:400 15px Jua,sans-serif;text-decoration:none}
+.kk button{border:0;background:none;font-size:18px;min-width:32px;min-height:32px;cursor:pointer;color:#666}
+.kk small{color:#666}
+.ios{display:none;position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:19;align-items:center;gap:8px;padding:6px 8px 6px 14px;background:#fff;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.2);font-size:14px;max-width:calc(100vw - 16px)}
+.ios.on{display:flex}.ios button{border:0;background:none;font-size:18px;min-width:32px;min-height:32px;color:#666;cursor:pointer}
+@media(prefers-reduced-motion:reduce){:root{--t:.01s}}
+</style>
+</head>
+<body>
+<div class="kk" id="kk"><span>카카오톡에서는 작게 보여요 <small>· 안 되면 공유 버튼 → Safari로 열기</small></span><a id="kkGo" target="_top" rel="noopener">Safari로 크게 보기</a><button id="kkX" aria-label="닫기">×</button></div>
+<div class="ios" id="ios"><span>전체화면으로 보려면 <b>공유 ⬆︎ → 홈 화면에 추가</b> 후 아이콘으로 열어 주세요</span><button id="iosX" aria-label="닫기">×</button></div>
+<div class="stage">
+  <div class="wrap" id="wrap">
+    <div class="book" id="book">
+      <div class="edges l" id="edgeL"></div><div class="edges" id="edgeR"></div>
+      <div class="half l base"><div class="pg-img shadowL" id="L"><img alt=""></div></div>
+      <div class="half r base"><div class="pg-img shadowR" id="R"><img alt=""></div></div>
+      <div class="leaf" id="leaf">
+        <div class="face front"><div class="pg-img" id="F"><img alt=""></div><div class="shade"></div></div>
+        <div class="face back"><div class="pg-img" id="B"><img alt=""></div><div class="shade"></div></div>
+      </div>
+      <button class="hit p" id="hitP" aria-label="이전 장"></button>
+      <button class="hit n" id="hitN" aria-label="다음 장"></button>
+    </div>
+    <button class="arw prev" id="prev" aria-label="이전 장"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13 8 4 15l9 7v-4.5c6 0 11 1.5 15 6.5-1-7-5.5-12-15-12.5V8Z"/></svg></button>
+    <button class="arw next" id="next" aria-label="다음 장"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M19 8l9 7-9 7v-4.5c-6 0-11 1.5-15 6.5 1-7 5.5-12 15-12.5V8Z"/></svg></button>
+  </div>
+</div>
+<div class="bar">
+  <span class="who" id="who"></span>
+  <button class="play" id="play">🔊 들어 보기</button>
+  <button class="tgl" id="auto" aria-pressed="false">자동으로 읽고 넘기기</button>
+  <button class="tgl fs" id="fs" aria-pressed="false">⛶ 전체화면</button>
+  <span class="pg" id="pg"></span>
+</div>
+<p class="note" id="note"></p>
+<audio id="aud" preload="none"></audio>
+<script>
+{
+const N = 54;
+/* 페이지별 읽을 글. r = 읽는 친구 */
+const TEXT = {
+ 1:{r:"",t:"마음이 자라, 어른이 되면. 우리들의 상상 이야기."},
+ 9:{r:"",t:"능실유치원 꽃잎 3반에는 서로 사랑하고 아끼는 선생님과 친구들이 있어요. 함께 웃고, 놀고, 서로 도우며 행복한 하루하루를 보내던 어느 12월, “우리들이 커서 어른이 되면 어떤 모습일까?” 라는 궁금증이 생겨 다 함께 미래로 날아갔어요. 눈부신 빛과 함께 도착한 미래에는 저마다 꿈을 이룬 어른이 된 친구들이 기다리고 있네요. 과연 꽃잎 3반 친구들은 어떤 어른이 되었을까요? 지금부터 함께 미래로 떠나 만나러 가볼까요?"},
+ 11:{r:"삐뽀삐뽀!",t:"어디선가 사이렌 소리가 들려와요. 우리 가족과 친구들의 안전을 지키기 위해 하랑이가 출동했어요. 용감한 하랑이는 멋진 경찰관이 되었어요! 권하랑"},
+ 13:{r:"싹둑싹둑!",t:"주빌리가 손님의 머리를 예쁘게 잘라주고 있어요. 섬세한 손길로 사람들이 가진 아름다움을 찾는 주빌리는 자신감을 선물하는 미용실 사장님이 되었어요! 임주빌리"},
+ 15:{r:"슝~!",t:"드넓은 우주를 향해 우주선이 힘차게 날아올라요. 호기심 가득한 로준이가 반짝이는 별들을 지나 우주를 탐험하고 있어요. 로준이는 우주의 비밀을 밝혀내는 멋진 우주비행사가 되었어요! 박로준"},
+ 17:{r:"쪼르륵쪼르륵!",t:"유민이가 꽃에 물을 주며 정성껏 돌보고 있어요. 직접 키운 꽃으로 예쁜 꽃다발을 만들어 행복을 전하는 유민이는 아름다움을 피워내는 플로리스트가 되었어요! 김유민"},
+ 19:{r:"뚝딱뚝딱!",t:"공사장에서 힘찬 망치 소리가 들려요. 안전모를 쓴 하온이가 튼튼한 건물을 짓기 위해 바쁘게 움직이고 있어요. 책임감이 강한 하온이는 안전한 공사를 위해 현장을 관리하는 건축기사가 되었어요! 김하온"},
+ 21:{r:"“안녕하세요!”",t:"세계 곳곳에서 반가운 인사와 웃음소리가 들려와요. 시안이가 우리나라의 옷, 음식, 문화를 소개하고 있어요. 시안이는 전 세계에 대한민국을 알리는 자랑스러운 여행가가 되었어요! 이시안"},
+ 23:{r:"“도와주세요!”",t:"누군가 도움을 요청하자 아영이가 따뜻한 손길을 내밀고 있어요. 아영이는 어려움에 처한 사람들을 살피고 도와주는 마음 따뜻한 경찰관이 되었어요! 장아영"},
+ 25:{r:"“하나,둘!하나,둘!”",t:"올림픽 무대에서 성빈이가 줄넘기 금메달을 땄어요. 끈기와 인내심을 가지고 열심히 연습한 성빈이는 대한민국을 빛낸 제1호 줄넘기 국가대표 선수가 되었어요! 임성빈"},
+ 27:{r:"“꼼짝마세요!”",t:"도둑을 발견한 도율이가 씩씩하게 출동했어요. 두려워하지 않고 용기를 내어 도둑을 잡은 도율이는 사람들의 안전을 지키는 믿음직한 경찰관이 되었어요! 이도율"},
+ 29:{r:"칙칙폭폭!",t:"현우가 신나게 기차를 운행하고 있어요. 기차를 탄 사람들이 싱글벙글 웃고 있어요. 사람들을 즐거운 여행길로 안내하는 현우는 행복을 전하는 멋진 기관사가 되었어요! 최현우"},
+ 31:{r:"“슛!골인!”",t:"경기장에서 힘차게 공을 차는 강민이가 보여요. 포기하지 않고 경기에 집중해서 멋진 골을 넣는 강민이는 전 세계가 주목하는 세계 최고의 축구 선수가 되었어요! 김강민"},
+ 33:{r:"“빵빵!비켜주세요!”",t:"위급한 상황이 발생하자 구급대원 서윤이가 가장 먼저 달려가요. 소중한 생명을 구하기 위해 최선을 다하는 서윤이는 사람을 구하는 든든한 구급대원이 되었어요! 진서윤"},
+ 35:{r:"“도레미파솔~”",t:"채율이가 연주하는 아름다운 피아노 선율이 온 세상에 울려 퍼져요. 마음을 담은 연주를 들려주는 채율이는 사람들에게 감동과 행복을 전하는 훌륭한 피아니스트가 되었어요! 신채율"},
+ 37:{r:"반짝반짝모든것이궁금한동현이가",t:"새로운 것을 발견하기 위해 연구하고 있어요. 궁금한 것을 끝까지 탐구하는 동현이는 세상을 밝혀 주는 창의적인 과학자가 되었어요! 김동현"},
+ 39:{r:"“불이야!”",t:"화재 현장에 소방관 서율이가 출동했어요. 뜨거운 불길 속에서도 무서워하지 않고 사람들을 구하는 서율이는 소중한 생명과 안전을 지키는 씩씩한 소방관이 되었어요! 진서율"},
+ 41:{r:"쓱싹쓱싹!",t:"로윤이가 사람들이 행복하게 살 수 있는 집을 설계하고 있어요. 사람들의 꿈과 행복을 담은 집을 짓는 로윤이는 행복한 세상을 만드는 멋진 건축가가 되었어요! 강로윤"},
+ 43:{r:"이효진",t:"“짜잔!” 효진이가 알록달록한 풍선을 나눠주고 있어요. 효진이 덕분에 꽃잎 3반 친구들 얼굴에는 웃음꽃이 피었어요. 사람들에게 즐거움을 선물하는 효진이는 행복을 전하는 마술사가 되었어요!"}
+};
+
+/* 녹음 파일이 있는 페이지: { 9:"audio/9.m4a", ... } */
+const AUDIO = {
+ 1:"audio/1.mp3",
+ 9:"audio/9.mp3",
+ 11:"audio/11.mp3",
+ 13:"audio/13.mp3",
+ 15:"audio/15.mp3",
+ 17:"audio/17.mp3",
+ 19:"audio/19.mp3",
+ 21:"audio/21.mp3",
+ 23:"audio/23.mp3",
+ 25:"audio/25.mp3",
+ 27:"audio/27.mp3",
+ 29:"audio/29.mp3",
+ 31:"audio/31.mp3",
+ 33:"audio/33.mp3",
+ 35:"audio/35.mp3",
+ 37:"audio/37.mp3",
+ 39:"audio/39.mp3",
+ 41:"audio/41.mp3",
+ 43:"audio/43.mp3"
+};
+
+const $ = id => document.getElementById(id);
+const book = $('book'), wrap = $('wrap'), leaf = $('leaf');
+const who = $('who'), pg = $('pg'), playBtn = $('play'), autoBtn = $('auto'), aud = $('aud'), note = $('note');
+const src = p => 'pages/p-' + String(p).padStart(2,'0') + '.jpg';
+const T = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--t')) * 1000 || 850;
+let single = false, cur = 1, busy = false, auto = false, playing = false;
+
+/* 펼친 면: 표지만 [0,1], 그다음 [2,3] … [52,53] */
+function spreadOf(p){ if (single) return [p]; if (p <= 1) return [0,1]; return p % 2 === 0 ? [p, p+1] : [p-1, p]; }
+function setImg(el, p){
+  el.classList.toggle('empty', !(p >= 1 && p <= N));
+  const img = el.querySelector('img');
+  if (p >= 1 && p <= N){ const s = src(p); if (img.getAttribute('src') !== s) img.src = s; img.alt = p + '쪽'; }
+}
+function preload(p){ for (const q of [p+1,p+2,p+3,p-1,p-2]) if (q >= 1 && q <= N){ const i = new Image(); i.src = src(q); } }
+function render(){
+  const s = spreadOf(cur);
+  if (single){ setImg($('R'), s[0]); }
+  else { setImg($('L'), s[0]); setImg($('R'), s[1]); }
+  book.classList.toggle('cover', !single && s[0] === 0);
+  preload(cur);
+  update();
+}
+function first(){ return single ? 1 : 1; }
+function atStart(){ return cur <= 1; }
+function atEnd(){ const s = spreadOf(cur); return s[s.length-1] >= N; }
+function nextStart(){ const s = spreadOf(cur); return s[s.length-1] + 1; }
+function prevStart(){ const s = spreadOf(cur); return single ? cur - 1 : Math.max(1, s[0] - 2); }
+
+/* 종이 넘기는 소리 */
+let actx = null;
+function rustle(){
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const len = Math.floor(actx.sampleRate * 0.4), buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++){ const t = i / len; d[i] = (Math.random()*2-1) * Math.pow(Math.sin(Math.PI*t),2) * (0.55 + 0.45*Math.sin(t*37)); }
+    const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+    f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = 0.6; g.gain.value = 0.2;
+    s.buffer = buf; s.connect(f); f.connect(g); g.connect(actx.destination); s.start();
+  }catch(e){}
+}
+
+function animate(from, to, origin, onDone){
+  leaf.style.transition = 'none';
+  leaf.style.transformOrigin = origin;
+  leaf.style.transform = 'rotateY(' + from + 'deg)';
+  leaf.classList.add('on'); leaf.classList.remove('turning');
+  void leaf.offsetWidth;
+  leaf.style.transition = 'transform var(--t) cubic-bezier(.45,.05,.3,1)';
+  leaf.classList.add('turning');
+  leaf.style.transform = 'rotateY(' + to + 'deg)';
+  rustle();
+  setTimeout(() => { leaf.classList.remove('on','turning'); onDone(); busy = false; afterFlip(); }, T() + 30);
+}
+function next(){
+  if (busy || atEnd()) return;
+  busy = true; stop();
+  const s = spreadOf(cur), n = nextStart(), ns = spreadOf(n);
+  if (single){
+    leaf.style.left = '0';
+    setImg($('F'), cur); setImg($('B'), 0);
+    setImg($('R'), ns[0]);
+    cur = n;
+    animate(0, -180, 'left center', render);
+    return;
+  }
+  leaf.style.left = '50%';
+  setImg($('F'), s[1]); setImg($('B'), ns[0]);
+  setImg($('R'), ns[1]);
+  cur = n;
+  book.classList.toggle('cover', false);
+  animate(0, -180, 'left center', render);
+}
+function prev(){
+  if (busy || atStart()) return;
+  busy = true; stop();
+  const s = spreadOf(cur), p = prevStart(), ps = spreadOf(p);
+  if (single){
+    leaf.style.left = '0';
+    setImg($('F'), p); setImg($('B'), 0);
+    cur = p;
+    animate(-180, 0, 'left center', render);
+    return;
+  }
+  leaf.style.left = '0';
+  setImg($('F'), s[0]); setImg($('B'), ps[1]);
+  setImg($('L'), ps[0]);
+  cur = p;
+  if (ps[0] === 0) book.classList.add('cover');
+  animate(0, 180, 'right center', render);
+}
+
+function textPage(){ return spreadOf(cur).slice().reverse().find(p => TEXT[p]); }
+function update(){
+  const s = spreadOf(cur).filter(p => p >= 1), tp = textPage();
+  pg.textContent = s.join('–') + ' / ' + N;
+  $('prev').disabled = $('hitP').disabled = atStart();
+  $('next').disabled = $('hitN').disabled = atEnd();
+  $('edgeR').style.visibility = atEnd() ? 'hidden' : 'visible';
+  $('edgeL').style.visibility = (single || spreadOf(cur)[0] <= 1) ? 'hidden' : 'visible';
+  if (tp){
+    const t = TEXT[tp];
+    who.textContent = t.r ? t.r + ' 친구가 읽어요' : '이야기 들려주기';
+    playBtn.disabled = false;
+    note.textContent = AUDIO[tp] ? '' : '아직 녹음 전이라 임시로 기계 목소리가 읽어 줘요.';
+  } else { who.textContent = ''; playBtn.disabled = true; note.textContent = ''; }
+  playBtn.classList.toggle('on', playing);
+  playBtn.textContent = playing ? '■ 멈추기' : '🔊 들어 보기';
+}
+function stop(){ playing = false; try{ aud.pause(); }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} update(); }
+function nextAfter(ms){ setTimeout(() => { if (auto && !playing && !busy) next(); }, ms); }
+function afterFlip(){ if (auto) setTimeout(play, 350); }
+function done(){ playing = false; update(); if (auto) nextAfter(1000); }
+function play(){
+  const tp = textPage();
+  stop();
+  if (!tp){ if (auto && !atEnd()) nextAfter(2500); return; }
+  playing = true; update();
+  if (AUDIO[tp]){
+    aud.src = AUDIO[tp]; aud.onended = done;
+    aud.play().catch(() => { playing = false; update(); });
+  } else {
+    try{
+      const u = new SpeechSynthesisUtterance(TEXT[tp].t);
+      u.lang = 'ko-KR'; u.rate = 0.9; u.pitch = 1.2;
+      const ko = speechSynthesis.getVoices().find(v => /ko/i.test(v.lang)); if (ko) u.voice = ko;
+      u.onend = done; u.onerror = () => { playing = false; update(); };
+      speechSynthesis.speak(u);
+    }catch(e){ playing = false; note.textContent = '이 기기에서는 소리를 낼 수 없어요.'; update(); }
+  }
+}
+
+function layout(){
+  const s = innerWidth < 700 && innerHeight > innerWidth;
+  if (s === single) return;
+  const keep = spreadOf(cur).filter(p => p >= 1)[0] || 1;
+  single = s; wrap.classList.toggle('single', single);
+  cur = single ? keep : (keep <= 1 ? 1 : spreadOf(keep)[0]);
+  render();
+}
+let sx = null;
+book.addEventListener('pointerdown', e => { sx = e.clientX; });
+book.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 40){ e.preventDefault(); dx < 0 ? next() : prev(); swiped = true; setTimeout(() => swiped = false, 50); } });
+let swiped = false;
+$('hitN').onclick = () => { if (!swiped) next(); };
+$('hitP').onclick = () => { if (!swiped) prev(); };
+$('next').onclick = next; $('prev').onclick = prev;
+playBtn.onclick = () => playing ? stop() : play();
+autoBtn.onclick = () => { auto = !auto; autoBtn.setAttribute('aria-pressed', auto); if (auto) play(); else stop(); };
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') next();
+  if (e.key === 'ArrowLeft') prev();
+  if (e.key === ' '){ e.preventDefault(); playBtn.click(); }
+});
+const barEl = document.querySelector('.bar'); let barT = null;
+const isLand = () => matchMedia('(orientation:landscape) and (max-height:520px)').matches;
+const showBar = () => { barEl.classList.remove('barHide'); clearTimeout(barT); if (isLand()) barT = setTimeout(() => { if (!playing || auto) barEl.classList.add('barHide'); }, 3000); };
+['pointerdown','keydown'].forEach(ev => addEventListener(ev, showBar, true));
+addEventListener('resize', showBar); showBar();
+const fsBtn = $('fs'), de = document.documentElement;
+const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+if (document.fullscreenEnabled || document.webkitFullscreenEnabled) fsBtn.classList.add('ok');
+fsBtn.onclick = async () => {
+  try{
+    if (fsOn()) { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    else {
+      await (de.requestFullscreen || de.webkitRequestFullscreen).call(de);
+      try{ await screen.orientation.lock('landscape'); }catch(e){}
+    }
+  }catch(e){ note.textContent = '이 화면에서는 전체화면을 쓸 수 없어요.'; }
+};
+const SELF_URL = location.href.split('#')[0];
+if (/KAKAOTALK/i.test(navigator.userAgent)) {
+  $('kkGo').href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(SELF_URL);
+  if (!/iPhone|iPad|iPod/i.test(navigator.userAgent)) { $('kkGo').textContent = '브라우저로 크게 보기'; $('kk').querySelector('small').textContent = '· 안 되면 ⋮ 메뉴 → 다른 브라우저로 열기'; }
+  $('kk').classList.add('on');
+  /* kkAuto: 열리자마자 외부 브라우저로 열기 시도 (막히면 위 버튼이 남아요) */
+  const kkUrl = $('kkGo').href;
+  try { const f = document.createElement('iframe'); f.style.display = 'none'; f.src = kkUrl; document.body.appendChild(f); } catch (e) {}
+  setTimeout(() => { try { window.top.location.href = kkUrl; } catch (e) {} try { if (!document.hidden) location.href = kkUrl; } catch (e) {} }, 50);
+  $('kkX').onclick = e => { e.stopPropagation(); $('kk').classList.remove('on'); };
+}
+let fsTried = false;
+addEventListener('pointerdown', e => {
+  if (fsTried || fsOn() || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) return;
+  if (e.target.closest('.kk,.fs')) return;
+  if (!matchMedia('(pointer:coarse)').matches) return;
+  fsTried = true;
+  try{ const r = (de.requestFullscreen || de.webkitRequestFullscreen).call(de); if (r && r.catch) r.catch(()=>{}); }catch(err){}
+}, true);
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent), standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+let iosSeen = false; try { iosSeen = localStorage.getItem('iosTip') === '1'; } catch (e) {}
+if (isIOS && !standalone && !/KAKAOTALK/i.test(navigator.userAgent) && !iosSeen) { $('ios').classList.add('on'); setTimeout(() => $('ios').classList.remove('on'), 9000); }
+$('iosX').onclick = e => { e.stopPropagation(); $('ios').classList.remove('on'); try { localStorage.setItem('iosTip','1'); } catch (err) {} };
+const fsSync = () => { const on = fsOn(); fsBtn.setAttribute('aria-pressed', on); fsBtn.textContent = on ? '⛶ 전체화면 끄기' : '⛶ 전체화면'; setTimeout(layout, 50); };
+document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
+addEventListener('resize', layout);
+single = null; layout();
+}
+</script>
+</body>
+</html>
