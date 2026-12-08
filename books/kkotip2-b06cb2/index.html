@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>여섯 살 진짜 진짜 행복해</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet and tender, the book is the only thing that matters
+   IDEA: a real picture book lying open on a pale grey reading table, pages turning over the spine
+   PICTURE: the open spread with a soft gutter shadow and stacks of page edges
+   COLOUR and TYPE: pale grey gradient ground, white pages, sky-blue accent from the book's own title; Jua + Gowun Dodum
+   LAYOUT: book centred and as big as fits, curved arrows at its bottom corners, a slim reading bar underneath */
+:root{color-scheme:light;--ink:#2d3a45;--acc:#00aee0;--accd:#0090bb;--t:.85s}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 "Gowun Dodum",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;
+ background:linear-gradient(160deg,rgba(255,255,255,.7) 0 18%,transparent 18.2%),linear-gradient(200deg,transparent 0 62%,rgba(255,255,255,.45) 62.2% 74%,transparent 74.2%),linear-gradient(135deg,#f6f6f6,#e3e3e3)}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:clamp(10px,3vh,40px) clamp(48px,6vw,90px) 6px;container-type:size}
+.wrap{position:relative;width:min(100cqw,calc(100cqh * 2))}
+.wrap.single{width:min(100cqw,100cqh)}
+.book{position:relative;aspect-ratio:2/1;perspective:4200px;transition:transform var(--t) ease;user-select:none;touch-action:pan-y}
+.single .book{aspect-ratio:1/1}
+.book.cover{transform:translateX(-25%)}
+.single .book.cover{transform:none}
+.half,.leaf{position:absolute;top:0;height:100%;width:50%}
+.single .half,.single .leaf{width:100%}
+.half.l{left:0}.half.r{left:50%}
+.single .half.l{display:none}.single .half.r{left:0}
+.pg-img{position:absolute;inset:0;background:#fff;overflow:hidden}
+.pg-img img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
+.pg-img.empty{visibility:hidden}
+.shadowL::after,.shadowR::after{content:"";position:absolute;top:0;bottom:0;width:9%;pointer-events:none}
+.shadowL::after{right:0;background:linear-gradient(90deg,transparent,rgba(0,0,0,.05) 55%,rgba(0,0,0,.17))}
+.shadowR::after{left:0;background:linear-gradient(270deg,transparent,rgba(0,0,0,.05) 55%,rgba(0,0,0,.17))}
+.single .shadowR::after{width:3%;opacity:.6}
+.base{box-shadow:0 16px 30px -12px rgba(0,0,0,.25)}
+.leaf{transform-style:preserve-3d;z-index:3;display:none}
+.leaf.on{display:block}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{transform:rotateY(180deg)}
+.shade{position:absolute;inset:0;pointer-events:none;opacity:0}
+.face.front .shade{background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.05) 60%,rgba(255,255,255,.15))}
+.face.back .shade{background:linear-gradient(270deg,rgba(0,0,0,.35),rgba(0,0,0,.05) 60%,rgba(255,255,255,.15))}
+.leaf.turning .shade{animation:sh var(--t) ease}
+@keyframes sh{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
+.edges{position:absolute;top:5px;bottom:3px;right:-7px;width:8px;pointer-events:none;background:repeating-linear-gradient(90deg,#fff 0 1px,#c4c4c4 1px 2px);border-radius:0 2px 2px 0}
+.edges.l{right:auto;left:-7px;transform:scaleX(-1)}
+.hit{position:absolute;top:0;bottom:0;width:50%;z-index:4;cursor:pointer;background:transparent;border:0;padding:0}
+.hit.p{left:0}.hit.n{right:0}
+.arw{position:absolute;bottom:-6px;width:44px;height:44px;border:0;background:transparent;cursor:pointer;color:#333;display:grid;place-items:center;border-radius:50%;z-index:5}
+.arw svg{width:30px;height:30px}
+.arw:hover{background:rgba(0,0,0,.06)}
+.arw:disabled{opacity:.2;cursor:default}
+.prev{left:-54px}.next{right:-54px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;padding:10px 14px 12px}
+.who{font:400 17px Jua,sans-serif;color:var(--accd);min-width:9em;text-align:right}
+.play{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border:0;border-radius:999px;background:var(--acc);color:#fff;font:400 18px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--accd)}
+.play:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accd)}
+.play[disabled]{opacity:.35;cursor:default}
+.play.on{background:#ff7aa2;box-shadow:0 4px 0 #e0577f}
+.tgl{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #c9c9c9;background:rgba(255,255,255,.8);color:var(--ink);font:15px "Gowun Dodum";cursor:pointer}
+.tgl[aria-pressed=true]{border-color:var(--acc);color:var(--accd);background:#fff}
+.pg{font-size:14px;opacity:.6;min-width:6em}
+.note{font-size:13px;opacity:.6;text-align:center;margin:-6px 0 10px;min-height:1em}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media(max-width:600px){.stage{padding:8px 10px 4px}.prev{left:0;bottom:-50px}.next{right:0;bottom:-50px}.who{min-width:0;width:100%;text-align:center}.pg{display:none}.edges{display:none}.bar{padding-top:16px}}
+body{height:100dvh}
+.fs{display:none}
+.fs.ok{display:inline-flex;align-items:center}
+@media (orientation:landscape) and (max-height:520px){
+ .stage{padding:2px 46px}
+ .bar{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);padding:4px 6px;gap:6px;flex-wrap:nowrap;z-index:9;background:rgba(255,255,255,.88);border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:opacity .35s,transform .35s}
+ .bar.barHide{opacity:0;pointer-events:none;transform:translate(-50%,12px)}
+ .play{min-height:36px;font-size:15px;padding:0 14px;box-shadow:0 3px 0 var(--accd)}
+ .tgl{min-height:36px;font-size:13px;padding:0 10px;white-space:nowrap}
+ .who,.pg,.note,.edges{display:none}
+ .arw{bottom:50%;transform:translateY(50%)}
+ .prev{left:-44px}.next{right:-44px}
+}
+}
+:fullscreen body,:-webkit-full-screen body{background:#ececec}
+.kk{display:none;position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:20;align-items:center;gap:8px;padding:6px 8px 6px 14px;background:#fff;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.2);font-size:14px;white-space:nowrap;max-width:calc(100vw - 16px)}
+.kk.on{display:flex}
+.kk a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#fee500;color:#191919;font:400 15px Jua,sans-serif;text-decoration:none}
+.kk button{border:0;background:none;font-size:18px;min-width:32px;min-height:32px;cursor:pointer;color:#666}
+.kk small{color:#666}
+.ios{display:none;position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:19;align-items:center;gap:8px;padding:6px 8px 6px 14px;background:#fff;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.2);font-size:14px;max-width:calc(100vw - 16px)}
+.ios.on{display:flex}.ios button{border:0;background:none;font-size:18px;min-width:32px;min-height:32px;color:#666;cursor:pointer}
+@media(prefers-reduced-motion:reduce){:root{--t:.01s}}
+</style>
+</head>
+<body>
+<div class="kk" id="kk"><span>카카오톡에서는 작게 보여요 <small>· 안 되면 공유 버튼 → Safari로 열기</small></span><a id="kkGo" target="_top" rel="noopener">Safari로 크게 보기</a><button id="kkX" aria-label="닫기">×</button></div>
+<div class="ios" id="ios"><span>전체화면으로 보려면 <b>공유 ⬆︎ → 홈 화면에 추가</b> 후 아이콘으로 열어 주세요</span><button id="iosX" aria-label="닫기">×</button></div>
+<div class="stage">
+  <div class="wrap" id="wrap">
+    <div class="book" id="book">
+      <div class="edges l" id="edgeL"></div><div class="edges" id="edgeR"></div>
+      <div class="half l base"><div class="pg-img shadowL" id="L"><img alt=""></div></div>
+      <div class="half r base"><div class="pg-img shadowR" id="R"><img alt=""></div></div>
+      <div class="leaf" id="leaf">
+        <div class="face front"><div class="pg-img" id="F"><img alt=""></div><div class="shade"></div></div>
+        <div class="face back"><div class="pg-img" id="B"><img alt=""></div><div class="shade"></div></div>
+      </div>
+      <button class="hit p" id="hitP" aria-label="이전 장"></button>
+      <button class="hit n" id="hitN" aria-label="다음 장"></button>
+    </div>
+    <button class="arw prev" id="prev" aria-label="이전 장"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13 8 4 15l9 7v-4.5c6 0 11 1.5 15 6.5-1-7-5.5-12-15-12.5V8Z"/></svg></button>
+    <button class="arw next" id="next" aria-label="다음 장"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M19 8l9 7-9 7v-4.5c-6 0-11 1.5-15 6.5 1-7 5.5-12 15-12.5V8Z"/></svg></button>
+  </div>
+</div>
+<div class="bar">
+  <span class="who" id="who"></span>
+  <button class="play" id="play">🔊 들어 보기</button>
+  <button class="tgl" id="auto" aria-pressed="false">자동으로 읽고 넘기기</button>
+  <button class="tgl fs" id="fs" aria-pressed="false">⛶ 전체화면</button>
+  <span class="pg" id="pg"></span>
+</div>
+<p class="note" id="note"></p>
+<audio id="aud" preload="none"></audio>
+<script>
+{
+const N = 52;
+/* 페이지별 읽을 글. r = 읽는 친구 */
+const TEXT = {
+ 5:{r:"",t:"즐거웠던 6살 꽃잎 2반의 행복했던 봄, 여름, 가을, 겨울이 지나갔어요. 함께 웃고, 함께 놀고, 함께 자란 우리 모든 순간마다 소중한 친구들이 있었어요. 일곱 살이 되고, 어른이 되어서도 우리는 기억할거예요. 꽃잎 2반에서 함께한 여섯 살은 진짜진짜 행복했다고! 우리의 행복했던 여섯 살 이야기를 시작합니다."},
+ 1:{r:"",t:"여섯 살 진짜 진짜 행복해. 우리들의 상상 이야기."},
+ 9:{r:"백민준",t:"봄 햇살이 창가로 폴짝 들어왔어요. 꽃잎2반에서 선생님과 우리가 만났어요. 선생님이 들려주는 그림책 시간에 우리는 깔깔깔 웃었어요. 모두 재미있는 이야기 속에 퐁당 빠져요."},
+ 11:{r:"최민서",t:"하트가 반짝반짝~ 우리가 만든 티니핑이에요. 친구와 티니핑 장난감을 펼치며 우리만의 이야기를 만들어요. 신이나서 어깨가 들썩들썩해요."},
+ 13:{r:"박하준",t:"블록을 하나, 둘, 셋, 조심조심 멋지게 높이 쌓아요. 오늘도 친구들과 힘을 모아 블록을 높이 쌓아서 멋진 성을 완성했어요."},
+ 15:{r:"조하진",t:"알록달록 무지개 건반을 발끝으로 밟으면 딩동! 소리가 동글동글, 음표가 둥실둥실 날아올랐어요. 친구들과 하루 종일 노래 부르며 박자에 맞추어 어깨춤을 추어요."},
+ 17:{r:"국지안",t:"우리는 통통 뛰어오르는 걸 좋아해요. 트램펄린 위로 올라가요. 하나 둘 셋, 붕 떴어요. 트램펄린 위에서 두 팔을 활짝 펴고 하늘을 향해 하하하 웃어요."},
+ 19:{r:"서민혁",t:"바람을 가르며 세발 자전거를 달려요. 신나서 발이 날아갈 것만 같아요. 친구와 나란히 강당을 달려도 보아요. 바람이 볼을 살랑살랑 스쳐요."},
+ 21:{r:"이로아",t:"우리는 바깥 놀이 시간을 정말 좋아해요. 비가 온 후, 신발과 양말을 벗고 맨발로 보들보들한 흙을 밟아 보아요. 발가락 사이로 보드럽고 촉촉한 느낌이 좋아요. 친구들과 흙을 뭉쳐서 멋진 집 만들기도 해요."},
+ 23:{r:"강채아",t:"뜨거운 여름날, 우리는 시원한 물놀이를 하며 낚싯대로 물고기를 잡아 봤어요. 햇볕은 뜨거웠지만 물속은 반짝반짝 시원했어요. 물방울이 묻은 친구의 얼굴을 보며 서로 깔깔 웃었어요."},
+ 25:{r:"정이레",t:"우리는 아쿠아리움으로 현장학습을 갔어요. 신기한 물고기와 상어를 만났어요. 물속에 물고기가 우르르 모여 있어요. 우리도 커다란 유리 앞에 코를 대고 한참 들여다보며 신기해 어쩔 줄 몰랐어요."},
+ 27:{r:"송이안",t:"꼬마 요리사가 되었어요. 빵 위에 재료를 차곡차곡 올려 귀여운 개구리 모양 샌드위치를 만들었어요. 내가 직접 만든 샌드위치를 한 입 먹으니 정말 맛있어요."},
+ 29:{r:"박도율",t:"오늘은 부모님을 유치원에 초대했어요. 좋아하는 재료를 듬뿍 올려 맛있는 피자를 함께 만들었어요. 토핑을 하나, 둘 올리다 빨간 토마토가 통통 튀었어요! 부모님과 우리는 하하하 웃었어요."},
+ 31:{r:"양다연",t:"오늘은 체육대회예요. 엄마, 아빠와 함께 알록달록 공을 던졌어요. 모래시계가 가득 찼어요! 엄마, 아빠, 친구들과 함께 공을 던지는 게임은 조금 힘들었지만 정말 재미있어요."},
+ 33:{r:"서후",t:"오늘은 훌라후프 대회가 열렸어요. 허리를 살랑살랑 돌리면 후프가 빙글빙글~. 처음엔 후프가 자꾸 떨어졌어요. 하지만 우리는 포기하지 않았어요. 끝까지 해낸 우리반 친구들은 멋져요!"},
+ 35:{r:"김시온",t:"빨강 팀과 파랑 팀이 마주 섰어요. 공이 휙 날아오면 폴짝, 다 같이 피했어요. 우리 응원 소리 쩌렁쩌렁! 피구가 재미있어요. 친구들과 함께 하니 두 배 신나요."},
+ 37:{r:"황우주",t:"몸으로 글자를 만들어요. ‘ㄱ’ 되고, ‘ㅁ’도 돼요. 팔과 다리 모아서 글자를 만들어요 몸이 삐뚤빼뚤 다 꼬여도 우리는 깔깔깔깔 웃음이 났어요. 어느새 우리 몸이 글자가 됐어요!"},
+ 39:{r:"배리아",t:"선선한 가을날 추석이 되었어요. 우리는 고운 한복 차려입고 전래 놀이 한마당에서 널뛰기를 했어요. 쿵! 덕! 쿵! 덕! 친구와 박자를 맞추는 일이 아주 재미있어요."},
+ 41:{r:"전하윤",t:"찬 바람이 불어오는 어느 날, 모여서 김치를 만들었어요. 빨간 양념을 바르자 배추가 새빨개졌어요! 매콤한 냄새에 우리는 코를 찡긋하며 겨울을 준비했어요. 꽃잎 2반에서 보낸 봄. 여름, 가을, 겨울은 진짜진짜 행복했어요!"}
+};
+
+/* 녹음 파일이 있는 페이지: { 9:"audio/9.m4a", ... } */
+const AUDIO = {
+ 5:"audio/5.mp3",
+ 1:"audio/1.mp3",
+ 9:"audio/9.mp3",
+ 11:"audio/11.mp3",
+ 13:"audio/13.mp3",
+ 15:"audio/15.mp3",
+ 17:"audio/17.mp3",
+ 19:"audio/19.mp3",
+ 21:"audio/21.mp3",
+ 23:"audio/23.mp3",
+ 25:"audio/25.mp3",
+ 27:"audio/27.mp3",
+ 29:"audio/29.mp3",
+ 31:"audio/31.mp3",
+ 33:"audio/33.mp3",
+ 35:"audio/35.mp3",
+ 37:"audio/37.mp3",
+ 39:"audio/39.mp3",
+ 41:"audio/41.mp3"
+};
+
+const $ = id => document.getElementById(id);
+const book = $('book'), wrap = $('wrap'), leaf = $('leaf');
+const who = $('who'), pg = $('pg'), playBtn = $('play'), autoBtn = $('auto'), aud = $('aud'), note = $('note');
+const src = p => 'pages/p-' + String(p).padStart(2,'0') + '.jpg';
+const T = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--t')) * 1000 || 850;
+let single = false, cur = 1, busy = false, auto = false, playing = false;
+
+/* 펼친 면: 표지만 [0,1], 그다음 [2,3] … [52,53] */
+function spreadOf(p){ if (single) return [p]; if (p <= 1) return [0,1]; return p % 2 === 0 ? [p, p+1] : [p-1, p]; }
+function setImg(el, p){
+  el.classList.toggle('empty', !(p >= 1 && p <= N));
+  const img = el.querySelector('img');
+  if (p >= 1 && p <= N){ const s = src(p); if (img.getAttribute('src') !== s) img.src = s; img.alt = p + '쪽'; }
+}
+function preload(p){ for (const q of [p+1,p+2,p+3,p-1,p-2]) if (q >= 1 && q <= N){ const i = new Image(); i.src = src(q); } }
+function render(){
+  const s = spreadOf(cur);
+  if (single){ setImg($('R'), s[0]); }
+  else { setImg($('L'), s[0]); setImg($('R'), s[1]); }
+  book.classList.toggle('cover', !single && s[0] === 0);
+  preload(cur);
+  update();
+}
+function first(){ return single ? 1 : 1; }
+function atStart(){ return cur <= 1; }
+function atEnd(){ const s = spreadOf(cur); return s[s.length-1] >= N; }
+function nextStart(){ const s = spreadOf(cur); return s[s.length-1] + 1; }
+function prevStart(){ const s = spreadOf(cur); return single ? cur - 1 : Math.max(1, s[0] - 2); }
+
+/* 종이 넘기는 소리 */
+let actx = null;
+function rustle(){
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const len = Math.floor(actx.sampleRate * 0.4), buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++){ const t = i / len; d[i] = (Math.random()*2-1) * Math.pow(Math.sin(Math.PI*t),2) * (0.55 + 0.45*Math.sin(t*37)); }
+    const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+    f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = 0.6; g.gain.value = 0.2;
+    s.buffer = buf; s.connect(f); f.connect(g); g.connect(actx.destination); s.start();
+  }catch(e){}
+}
+
+function animate(from, to, origin, onDone){
+  leaf.style.transition = 'none';
+  leaf.style.transformOrigin = origin;
+  leaf.style.transform = 'rotateY(' + from + 'deg)';
+  leaf.classList.add('on'); leaf.classList.remove('turning');
+  void leaf.offsetWidth;
+  leaf.style.transition = 'transform var(--t) cubic-bezier(.45,.05,.3,1)';
+  leaf.classList.add('turning');
+  leaf.style.transform = 'rotateY(' + to + 'deg)';
+  rustle();
+  setTimeout(() => { leaf.classList.remove('on','turning'); onDone(); busy = false; afterFlip(); }, T() + 30);
+}
+function next(){
+  if (busy || atEnd()) return;
+  busy = true; stop();
+  const s = spreadOf(cur), n = nextStart(), ns = spreadOf(n);
+  if (single){
+    leaf.style.left = '0';
+    setImg($('F'), cur); setImg($('B'), 0);
+    setImg($('R'), ns[0]);
+    cur = n;
+    animate(0, -180, 'left center', render);
+    return;
+  }
+  leaf.style.left = '50%';
+  setImg($('F'), s[1]); setImg($('B'), ns[0]);
+  setImg($('R'), ns[1]);
+  cur = n;
+  book.classList.toggle('cover', false);
+  animate(0, -180, 'left center', render);
+}
+function prev(){
+  if (busy || atStart()) return;
+  busy = true; stop();
+  const s = spreadOf(cur), p = prevStart(), ps = spreadOf(p);
+  if (single){
+    leaf.style.left = '0';
+    setImg($('F'), p); setImg($('B'), 0);
+    cur = p;
+    animate(-180, 0, 'left center', render);
+    return;
+  }
+  leaf.style.left = '0';
+  setImg($('F'), s[0]); setImg($('B'), ps[1]);
+  setImg($('L'), ps[0]);
+  cur = p;
+  if (ps[0] === 0) book.classList.add('cover');
+  animate(0, 180, 'right center', render);
+}
+
+function textPage(){ return spreadOf(cur).slice().reverse().find(p => TEXT[p]); }
+function update(){
+  const s = spreadOf(cur).filter(p => p >= 1), tp = textPage();
+  pg.textContent = s.join('–') + ' / ' + N;
+  $('prev').disabled = $('hitP').disabled = atStart();
+  $('next').disabled = $('hitN').disabled = atEnd();
+  $('edgeR').style.visibility = atEnd() ? 'hidden' : 'visible';
+  $('edgeL').style.visibility = (single || spreadOf(cur)[0] <= 1) ? 'hidden' : 'visible';
+  if (tp){
+    const t = TEXT[tp];
+    who.textContent = t.r ? t.r + ' 친구가 읽어요' : '이야기 들려주기';
+    playBtn.disabled = false;
+    note.textContent = AUDIO[tp] ? '' : '아직 녹음 전이라 임시로 기계 목소리가 읽어 줘요.';
+  } else { who.textContent = ''; playBtn.disabled = true; note.textContent = ''; }
+  playBtn.classList.toggle('on', playing);
+  playBtn.textContent = playing ? '■ 멈추기' : '🔊 들어 보기';
+}
+function stop(){ playing = false; try{ aud.pause(); }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} update(); }
+function nextAfter(ms){ setTimeout(() => { if (auto && !playing && !busy) next(); }, ms); }
+function afterFlip(){ if (auto) setTimeout(play, 350); }
+function done(){ playing = false; update(); if (auto) nextAfter(1000); }
+function play(){
+  const tp = textPage();
+  stop();
+  if (!tp){ if (auto && !atEnd()) nextAfter(2500); return; }
+  playing = true; update();
+  if (AUDIO[tp]){
+    aud.src = AUDIO[tp]; aud.onended = done;
+    aud.play().catch(() => { playing = false; update(); });
+  } else {
+    try{
+      const u = new SpeechSynthesisUtterance(TEXT[tp].t);
+      u.lang = 'ko-KR'; u.rate = 0.9; u.pitch = 1.2;
+      const ko = speechSynthesis.getVoices().find(v => /ko/i.test(v.lang)); if (ko) u.voice = ko;
+      u.onend = done; u.onerror = () => { playing = false; update(); };
+      speechSynthesis.speak(u);
+    }catch(e){ playing = false; note.textContent = '이 기기에서는 소리를 낼 수 없어요.'; update(); }
+  }
+}
+
+function layout(){
+  const s = innerWidth < 700 && innerHeight > innerWidth;
+  if (s === single) return;
+  const keep = spreadOf(cur).filter(p => p >= 1)[0] || 1;
+  single = s; wrap.classList.toggle('single', single);
+  cur = single ? keep : (keep <= 1 ? 1 : spreadOf(keep)[0]);
+  render();
+}
+let sx = null;
+book.addEventListener('pointerdown', e => { sx = e.clientX; });
+book.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 40){ e.preventDefault(); dx < 0 ? next() : prev(); swiped = true; setTimeout(() => swiped = false, 50); } });
+let swiped = false;
+$('hitN').onclick = () => { if (!swiped) next(); };
+$('hitP').onclick = () => { if (!swiped) prev(); };
+$('next').onclick = next; $('prev').onclick = prev;
+playBtn.onclick = () => playing ? stop() : play();
+autoBtn.onclick = () => { auto = !auto; autoBtn.setAttribute('aria-pressed', auto); if (auto) play(); else stop(); };
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') next();
+  if (e.key === 'ArrowLeft') prev();
+  if (e.key === ' '){ e.preventDefault(); playBtn.click(); }
+});
+const barEl = document.querySelector('.bar'); let barT = null;
+const isLand = () => matchMedia('(orientation:landscape) and (max-height:520px)').matches;
+const showBar = () => { barEl.classList.remove('barHide'); clearTimeout(barT); if (isLand()) barT = setTimeout(() => { if (!playing || auto) barEl.classList.add('barHide'); }, 3000); };
+['pointerdown','keydown'].forEach(ev => addEventListener(ev, showBar, true));
+addEventListener('resize', showBar); showBar();
+const fsBtn = $('fs'), de = document.documentElement;
+const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+if (document.fullscreenEnabled || document.webkitFullscreenEnabled) fsBtn.classList.add('ok');
+fsBtn.onclick = async () => {
+  try{
+    if (fsOn()) { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    else {
+      await (de.requestFullscreen || de.webkitRequestFullscreen).call(de);
+      try{ await screen.orientation.lock('landscape'); }catch(e){}
+    }
+  }catch(e){ note.textContent = '이 화면에서는 전체화면을 쓸 수 없어요.'; }
+};
+const SELF_URL = location.href.split('#')[0];
+if (/KAKAOTALK/i.test(navigator.userAgent)) {
+  $('kkGo').href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(SELF_URL);
+  if (!/iPhone|iPad|iPod/i.test(navigator.userAgent)) { $('kkGo').textContent = '브라우저로 크게 보기'; $('kk').querySelector('small').textContent = '· 안 되면 ⋮ 메뉴 → 다른 브라우저로 열기'; }
+  $('kk').classList.add('on');
+  /* kkAuto: 열리자마자 외부 브라우저로 열기 시도 (막히면 위 버튼이 남아요) */
+  const kkUrl = $('kkGo').href;
+  try { const f = document.createElement('iframe'); f.style.display = 'none'; f.src = kkUrl; document.body.appendChild(f); } catch (e) {}
+  setTimeout(() => { try { window.top.location.href = kkUrl; } catch (e) {} try { if (!document.hidden) location.href = kkUrl; } catch (e) {} }, 50);
+  $('kkX').onclick = e => { e.stopPropagation(); $('kk').classList.remove('on'); };
+}
+let fsTried = false;
+addEventListener('pointerdown', e => {
+  if (fsTried || fsOn() || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) return;
+  if (e.target.closest('.kk,.fs')) return;
+  if (!matchMedia('(pointer:coarse)').matches) return;
+  fsTried = true;
+  try{ const r = (de.requestFullscreen || de.webkitRequestFullscreen).call(de); if (r && r.catch) r.catch(()=>{}); }catch(err){}
+}, true);
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent), standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+let iosSeen = false; try { iosSeen = localStorage.getItem('iosTip') === '1'; } catch (e) {}
+if (isIOS && !standalone && !/KAKAOTALK/i.test(navigator.userAgent) && !iosSeen) { $('ios').classList.add('on'); setTimeout(() => $('ios').classList.remove('on'), 9000); }
+$('iosX').onclick = e => { e.stopPropagation(); $('ios').classList.remove('on'); try { localStorage.setItem('iosTip','1'); } catch (err) {} };
+const fsSync = () => { const on = fsOn(); fsBtn.setAttribute('aria-pressed', on); fsBtn.textContent = on ? '⛶ 전체화면 끄기' : '⛶ 전체화면'; setTimeout(layout, 50); };
+document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
+addEventListener('resize', layout);
+single = null; layout();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신비한 환상의 나라로 떠나는 여행</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet and tender, the book is the only thing that matters
+   IDEA: a real picture book lying open on a pale grey reading table, pages turning over the spine
+   PICTURE: the open spread with a soft gutter shadow and stacks of page edges
+   COLOUR and TYPE: pale grey gradient ground, white pages, sky-blue accent from the book's own title; Jua + Gowun Dodum
+   LAYOUT: book centred and as big as fits, curved arrows at its bottom corners, a slim reading bar underneath */
+:root{color-scheme:light;--ink:#2d3a45;--acc:#00aee0;--accd:#0090bb;--t:.85s}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 "Gowun Dodum",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;
+ background:linear-gradient(160deg,rgba(255,255,255,.7) 0 18%,transparent 18.2%),linear-gradient(200deg,transparent 0 62%,rgba(255,255,255,.45) 62.2% 74%,transparent 74.2%),linear-gradient(135deg,#f6f6f6,#e3e3e3)}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:clamp(10px,3vh,40px) clamp(48px,6vw,90px) 6px;container-type:size}
+.wrap{position:relative;width:min(100cqw,calc(100cqh * 2))}
+.wrap.single{width:min(100cqw,100cqh)}
+.book{position:relative;aspect-ratio:2/1;perspective:4200px;transition:transform var(--t) ease;user-select:none;touch-action:pan-y}
+.single .book{aspect-ratio:1/1}
+.book.cover{transform:translateX(-25%)}
+.single .book.cover{transform:none}
+.half,.leaf{position:absolute;top:0;height:100%;width:50%}
+.single .half,.single .leaf{width:100%}
+.half.l{left:0}.half.r{left:50%}
+.single .half.l{display:none}.single .half.r{left:0}
+.pg-img{position:absolute;inset:0;background:#fff;overflow:hidden}
+.pg-img img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
+.pg-img.empty{visibility:hidden}
+.shadowL::after,.shadowR::after{content:"";position:absolute;top:0;bottom:0;width:9%;pointer-events:none}
+.shadowL::after{right:0;background:linear-gradient(90deg,transparent,rgba(0,0,0,.05) 55%,rgba(0,0,0,.17))}
+.shadowR::after{left:0;background:linear-gradient(270deg,transparent,rgba(0,0,0,.05) 55%,rgba(0,0,0,.17))}
+.single .shadowR::after{width:3%;opacity:.6}
+.base{box-shadow:0 16px 30px -12px rgba(0,0,0,.25)}
+.leaf{transform-style:preserve-3d;z-index:3;display:none}
+.leaf.on{display:block}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{transform:rotateY(180deg)}
+.shade{position:absolute;inset:0;pointer-events:none;opacity:0}
+.face.front .shade{background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.05) 60%,rgba(255,255,255,.15))}
+.face.back .shade{background:linear-gradient(270deg,rgba(0,0,0,.35),rgba(0,0,0,.05) 60%,rgba(255,255,255,.15))}
+.leaf.turning .shade{animation:sh var(--t) ease}
+@keyframes sh{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
+.edges{position:absolute;top:5px;bottom:3px;right:-7px;width:8px;pointer-events:none;background:repeating-linear-gradient(90deg,#fff 0 1px,#c4c4c4 1px 2px);border-radius:0 2px 2px 0}
+.edges.l{right:auto;left:-7px;transform:scaleX(-1)}
+.hit{position:absolute;top:0;bottom:0;width:50%;z-index:4;cursor:pointer;background:transparent;border:0;padding:0}
+.hit.p{left:0}.hit.n{right:0}
+.arw{position:absolute;bottom:-6px;width:44px;height:44px;border:0;background:transparent;cursor:pointer;color:#333;display:grid;place-items:center;border-radius:50%;z-index:5}
+.arw svg{width:30px;height:30px}
+.arw:hover{background:rgba(0,0,0,.06)}
+.arw:disabled{opacity:.2;cursor:default}
+.prev{left:-54px}.next{right:-54px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;padding:10px 14px 12px}
+.who{font:400 17px Jua,sans-serif;color:var(--accd);min-width:9em;text-align:right}
+.play{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border:0;border-radius:999px;background:var(--acc);color:#fff;font:400 18px Jua,sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--accd)}
+.play:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accd)}
+.play[disabled]{opacity:.35;cursor:default}
+.play.on{background:#ff7aa2;box-shadow:0 4px 0 #e0577f}
+.tgl{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #c9c9c9;background:rgba(255,255,255,.8);color:var(--ink);font:15px "Gowun Dodum";cursor:pointer}
+.tgl[aria-pressed=true]{border-color:var(--acc);color:var(--accd);background:#fff}
+.pg{font-size:14px;opacity:.6;min-width:6em}
+.note{font-size:13px;opacity:.6;text-align:center;margin:-6px 0 10px;min-height:1em}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media(max-width:600px){.stage{padding:8px 10px 4px}.prev{left:0;bottom:-50px}.next{right:0;bottom:-50px}.who{min-width:0;width:100%;text-align:center}.pg{display:none}.edges{display:none}.bar{padding-top:16px}}
+body{height:100dvh}
+.fs{display:none}
+.fs.ok{display:inline-flex;align-items:center}
+@media (orientation:landscape) and (max-height:520px){
+ .stage{padding:2px 46px}
+ .bar{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);padding:4px 6px;gap:6px;flex-wrap:nowrap;z-index:9;background:rgba(255,255,255,.88);border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:opacity .35s,transform .35s}
+ .bar.barHide{opacity:0;pointer-events:none;transform:translate(-50%,12px)}
+ .play{min-height:36px;font-size:15px;padding:0 14px;box-shadow:0 3px 0 var(--accd)}
+ .tgl{min-height:36px;font-size:13px;padding:0 10px;white-space:nowrap}
+ .who,.pg,.note,.edges{display:none}
+ .arw{bottom:50%;transform:translateY(50%)}
+ .prev{left:-44px}.next{right:-44px}
+}
+}
+:fullscreen body,:-webkit-full-screen body{background:#ececec}
+.kk{display:none;position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:20;align-items:center;gap:8px;padding:6px 8px 6px 14px;background:#fff;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.2);font-size:14px;white-space:nowrap;max-width:calc(100vw - 16px)}
+.kk.on{display:flex}
+.kk a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#fee500;color:#191919;font:400 15px Jua,sans-serif;text-decoration:none}
+.kk button{border:0;background:none;font-size:18px;min-width:32px;min-height:32px;cursor:pointer;color:#666}
+.kk small{color:#666}
+.ios{display:none;position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:19;align-items:center;gap:8px;padding:6px 8px 6px 14px;background:#fff;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.2);font-size:14px;max-width:calc(100vw - 16px)}
+.ios.on{display:flex}.ios button{border:0;background:none;font-size:18px;min-width:32px;min-height:32px;color:#666;cursor:pointer}
+@media(prefers-reduced-motion:reduce){:root{--t:.01s}}
+</style>
+</head>
+<body>
+<div class="kk" id="kk"><span>카카오톡에서는 작게 보여요 <small>· 안 되면 공유 버튼 → Safari로 열기</small></span><a id="kkGo" target="_top" rel="noopener">Safari로 크게 보기</a><button id="kkX" aria-label="닫기">×</button></div>
+<div class="ios" id="ios"><span>전체화면으로 보려면 <b>공유 ⬆︎ → 홈 화면에 추가</b> 후 아이콘으로 열어 주세요</span><button id="iosX" aria-label="닫기">×</button></div>
+<div class="stage">
+  <div class="wrap" id="wrap">
+    <div class="book" id="book">
+      <div class="edges l" id="edgeL"></div><div class="edges" id="edgeR"></div>
+      <div class="half l base"><div class="pg-img shadowL" id="L"><img alt=""></div></div>
+      <div class="half r base"><div class="pg-img shadowR" id="R"><img alt=""></div></div>
+      <div class="leaf" id="leaf">
+        <div class="face front"><div class="pg-img" id="F"><img alt=""></div><div class="shade"></div></div>
+        <div class="face back"><div class="pg-img" id="B"><img alt=""></div><div class="shade"></div></div>
+      </div>
+      <button class="hit p" id="hitP" aria-label="이전 장"></button>
+      <button class="hit n" id="hitN" aria-label="다음 장"></button>
+    </div>
+    <button class="arw prev" id="prev" aria-label="이전 장"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13 8 4 15l9 7v-4.5c6 0 11 1.5 15 6.5-1-7-5.5-12-15-12.5V8Z"/></svg></button>
+    <button class="arw next" id="next" aria-label="다음 장"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M19 8l9 7-9 7v-4.5c-6 0-11 1.5-15 6.5 1-7 5.5-12 15-12.5V8Z"/></svg></button>
+  </div>
+</div>
+<div class="bar">
+  <span class="who" id="who"></span>
+  <button class="play" id="play">🔊 들어 보기</button>
+  <button class="tgl" id="auto" aria-pressed="false">자동으로 읽고 넘기기</button>
+  <button class="tgl fs" id="fs" aria-pressed="false">⛶ 전체화면</button>
+  <span class="pg" id="pg"></span>
+</div>
+<p class="note" id="note"></p>
+<audio id="aud" preload="none"></audio>
+<script>
+{
+const N = 52;
+/* 페이지별 읽을 글. r = 읽는 친구 */
+const TEXT = {
+ 1:{r:"",t:"신비한 환상의 나라로 떠나는 여행. 우리들의 상상 이야기."},
+ 7:{r:"",t:"즐거웠던 6살의 여행을 마치고, 이제 한 뼘 더 자란 7살이 된 우리 꽃잎반 친구들! 6살의 추억을 가슴에 품고 새로운 설렘으로 가득한 7살의 여행을 시작하려고 합니다. 어쩌면 세상 어디에도 없는 특별한 자동차와 버스를 타고 신비한 모험을 떠날 수도 있겠지요? 아이들의 마음속에는 저마다 신기하고 아름다운 환상의 나라가 펼쳐져 있습니다. 지금부터 우리 친구들이 상상하고 꿈꾸는 세상으로 함께 떠나볼까요? 두근두근! 7살의 첫 번째 여행, 신비한 환상의 나라로 출발합니다!"},
+ 11:{r:"강규빈",t:"포켓몬이 살고 있는 마을. 어느 날 규빈이는 포켓몬들이 사이좋게 살아가는 신비로운 마을에 도착했어요. 귀여운 포켓몬 친구들이 꼬리를 흔들며 반겨 줘요. 포켓몬이 앞장서서 풀숲 길을 열어 줘요. 포켓몬들과 함께 신나는 모험이 시작되었답니다."},
+ 13:{r:"곽나윤",t:"무지개를 타고 놀 수 있는 무지개 나라. 무지개 나라에서는 무지개가 미끄럼틀이 돼요. 나윤이는 빨주노초파남보 하나씩 밟고 올라가요. 꼭대기에서 손을 흔들면 구름이 대답해요. 내려올 땐 무지개를 타고 슈웅~ 무지개 위에서 바라본 세상은 정말 예뻐요."},
+ 15:{r:"김담호",t:"귀여운 구름이랑 같이 잘 수 있는 나라. 폭신폭신한 구름이 가득한 나라에는 담호를 위한 특별한 구름 침대가 있었어요. 귀여운 구름 친구들과 실컷 놀고 나니 어느새 졸음이 쏟아졌어요. 포근한 구름 이불을 덮고 달콤한 꿈나라로 가요."},
+ 17:{r:"김수민",t:"천사들이랑 비눗방울 놀이를 할 수 있는 나라. 수민이는 반짝이는 천사들과 비눗방울을 불어요. 방울 속에 무지개가 동글동글 담겨요. 하나, 둘, 셋! 손끝으로 톡 치면 반짝 터져요. 터진 자리에서 작은 무지개가 하나둘 날아가요."},
+ 19:{r:"김시아",t:"정글에서 공룡들이랑 탐험하는 나라. 울창한 정글 속으로 들어간 시아는 커다란 공룡들을 만났어요. 처음에는 깜짝 놀랐지만 공룡들은 무척 다정한 친구들이었어요. 커다란 나뭇잎 사이를 달리며 같이 놀아요."},
+ 21:{r:"박이준",t:"산도 넘어가면서 동굴에 살고 있는 천사를 만날 수 있는 나라. 산을 하나 넘고 또 하나 넘던 이준이는 깊은 동굴을 발견했어요. 동굴 안에는 조용한 천사가 살고 있어요. 천사와 함께 신비로운 동굴을 구경했어요. 동굴 벽에는 천사가 그린 그림이 가득해요."},
+ 23:{r:"박하은",t:"공주들이 데리러 와서 같이 날아가고 싶어요. 어느 날 아름다운 공주님들이 날아왔어요. 그리고 하은이에게 손을 내밀며 함께 하늘을 날아보자고 했어요. 손을 꼭 잡고 구름 위로 날아오르니 온 세상이 동화처럼 아름다웠어요. 우리는 구름 위에서 빙글빙글 춤을 춰요."},
+ 25:{r:"소연우",t:"말하는 동물들이랑 수영하면서 축구하는 나라. 신기한 나라에 도착한 연우는 말을 하는 동물 친구들을 만났어요. 함께 물속에서 수영도 하고 신나는 축구도 했어요. 물개가 꼬리로 공을 밀어 줘서 골이 들어갔어요. 물개랑 연우랑 한 골씩 넣었어요."},
+ 27:{r:"윤준기",t:"과일 모양 배를 타고 가고 싶어요. 딸기 배, 바나나 배, 수박 배가 바다에 떠 있어요. 준기는 빨간 딸기 배를 골랐어요. 배를 타고 가면 달콤한 바람이 불어요. 딸기 배가 흔들릴 때마다 딸기 향이 나요."},
+ 29:{r:"이루다",t:"귀신이 살고 있는 나라. 귀신 나라의 문이 끼익 열려요. 귀신들이 \"안녕!\" 하고 웃는데 루다는 하나도 안 무서워요. 귀신이 손전등 대신 반딧불이를 들고 와요. 같이 술래잡기를 하다 보면 밤이 금방 가요."},
+ 31:{r:"이솔",t:"구름을 타고 놀고, 비를 내리게 할 수 있는 구름나라. 솔이는 폭신한 구름을 타고 놀았어요. 손을 살짝 흔들자 신기하게도 하늘에서 빗방울이 하나둘 떨어졌어요. 솔이의 마법으로 온 세상에 시원한 비가 내렸답니다."},
+ 33:{r:"이온",t:"사마귀랑 장수풍뎅이랑 같이 무지개 날개 버스를 타고 가고 싶어요! 온이는 신비한 무지개 날개 버스를 운전해요. 풀잎 정류장마다 친구들이 버스를 기다려요. 사마귀와 장수풍뎅이가 탔어요. 버스가 폴짝, 하늘로 날아올라요. 다음 풀잎 정류장으로 빵빵!"},
+ 35:{r:"주시아",t:"공주님들이 살고 있는 나라. 아름다운 공주님들이 사는 나라에 시아가 초대받았어요. 공주님들은 반짝이는 왕관을 쓰고 시아를 반갑게 맞아 주었어요. 함께 춤추고 노래하며 행복한 하루를 보냈어요."},
+ 37:{r:"진서은",t:"모든 게 초콜릿으로 만들어진 초콜릿 나라. 서은이는 초콜릿으로 만들어진 나라를 발견했어요. 초콜릿 나라의 집은 모두 초콜릿이에요. 문을 톡톡 두드리면 달콤한 냄새가 나요. 한 입만 맛보고 싶지만 문이 아플까 봐 참아요. 대신 초콜릿 냄새를 코로 한껏 맡아요."},
+ 39:{r:"최현",t:"구름 비행기를 타고 가고 싶어요! 현이는 폭신한 구름 비행기에 탔어요. 비행기는 새들과 함께 하늘 높이 날아올라 구름 사이를 지나가요. 구름 비행기는 구름을 먹고 더 높이 올라가요. 어디까지 날아갈지 궁금해요."},
+ 41:{r:"허은우",t:"자동차가 바다로 지나다니는 나라. 자동차들이 바다 위와 바닷속을 자유롭게 달리는 신기한 나라에 은우가 도착했어요. 알록달록한 물고기들이 자동차 옆을 헤엄치며 반갑게 인사했답니다. 은우는 바닷속 신비로운 길을 따라 즐거운 드라이브를 했어요."}
+};
+
+/* 녹음 파일이 있는 페이지: { 9:"audio/9.m4a", ... } */
+const AUDIO = {
+ 1:"audio/1.mp3",
+ 7:"audio/7.mp3",
+ 11:"audio/11.mp3",
+ 13:"audio/13.mp3",
+ 15:"audio/15.mp3",
+ 17:"audio/17.mp3",
+ 19:"audio/19.mp3",
+ 21:"audio/21.mp3",
+ 23:"audio/23.mp3",
+ 25:"audio/25.mp3",
+ 27:"audio/27.mp3",
+ 29:"audio/29.mp3",
+ 31:"audio/31.mp3",
+ 33:"audio/33.mp3",
+ 35:"audio/35.mp3",
+ 37:"audio/37.mp3",
+ 39:"audio/39.mp3",
+ 41:"audio/41.mp3"
+};
+
+const $ = id => document.getElementById(id);
+const book = $('book'), wrap = $('wrap'), leaf = $('leaf');
+const who = $('who'), pg = $('pg'), playBtn = $('play'), autoBtn = $('auto'), aud = $('aud'), note = $('note');
+const src = p => 'pages/p-' + String(p).padStart(2,'0') + '.jpg';
+const T = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--t')) * 1000 || 850;
+let single = false, cur = 1, busy = false, auto = false, playing = false;
+
+/* 펼친 면: 표지만 [0,1], 그다음 [2,3] … [52,53] */
+function spreadOf(p){ if (single) return [p]; if (p <= 1) return [0,1]; return p % 2 === 0 ? [p, p+1] : [p-1, p]; }
+function setImg(el, p){
+  el.classList.toggle('empty', !(p >= 1 && p <= N));
+  const img = el.querySelector('img');
+  if (p >= 1 && p <= N){ const s = src(p); if (img.getAttribute('src') !== s) img.src = s; img.alt = p + '쪽'; }
+}
+function preload(p){ for (const q of [p+1,p+2,p+3,p-1,p-2]) if (q >= 1 && q <= N){ const i = new Image(); i.src = src(q); } }
+function render(){
+  const s = spreadOf(cur);
+  if (single){ setImg($('R'), s[0]); }
+  else { setImg($('L'), s[0]); setImg($('R'), s[1]); }
+  book.classList.toggle('cover', !single && s[0] === 0);
+  preload(cur);
+  update();
+}
+function first(){ return single ? 1 : 1; }
+function atStart(){ return cur <= 1; }
+function atEnd(){ const s = spreadOf(cur); return s[s.length-1] >= N; }
+function nextStart(){ const s = spreadOf(cur); return s[s.length-1] + 1; }
+function prevStart(){ const s = spreadOf(cur); return single ? cur - 1 : Math.max(1, s[0] - 2); }
+
+/* 종이 넘기는 소리 */
+let actx = null;
+function rustle(){
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const len = Math.floor(actx.sampleRate * 0.4), buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++){ const t = i / len; d[i] = (Math.random()*2-1) * Math.pow(Math.sin(Math.PI*t),2) * (0.55 + 0.45*Math.sin(t*37)); }
+    const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+    f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = 0.6; g.gain.value = 0.2;
+    s.buffer = buf; s.connect(f); f.connect(g); g.connect(actx.destination); s.start();
+  }catch(e){}
+}
+
+function animate(from, to, origin, onDone){
+  leaf.style.transition = 'none';
+  leaf.style.transformOrigin = origin;
+  leaf.style.transform = 'rotateY(' + from + 'deg)';
+  leaf.classList.add('on'); leaf.classList.remove('turning');
+  void leaf.offsetWidth;
+  leaf.style.transition = 'transform var(--t) cubic-bezier(.45,.05,.3,1)';
+  leaf.classList.add('turning');
+  leaf.style.transform = 'rotateY(' + to + 'deg)';
+  rustle();
+  setTimeout(() => { leaf.classList.remove('on','turning'); onDone(); busy = false; afterFlip(); }, T() + 30);
+}
+function next(){
+  if (busy || atEnd()) return;
+  busy = true; stop();
+  const s = spreadOf(cur), n = nextStart(), ns = spreadOf(n);
+  if (single){
+    leaf.style.left = '0';
+    setImg($('F'), cur); setImg($('B'), 0);
+    setImg($('R'), ns[0]);
+    cur = n;
+    animate(0, -180, 'left center', render);
+    return;
+  }
+  leaf.style.left = '50%';
+  setImg($('F'), s[1]); setImg($('B'), ns[0]);
+  setImg($('R'), ns[1]);
+  cur = n;
+  book.classList.toggle('cover', false);
+  animate(0, -180, 'left center', render);
+}
+function prev(){
+  if (busy || atStart()) return;
+  busy = true; stop();
+  const s = spreadOf(cur), p = prevStart(), ps = spreadOf(p);
+  if (single){
+    leaf.style.left = '0';
+    setImg($('F'), p); setImg($('B'), 0);
+    cur = p;
+    animate(-180, 0, 'left center', render);
+    return;
+  }
+  leaf.style.left = '0';
+  setImg($('F'), s[0]); setImg($('B'), ps[1]);
+  setImg($('L'), ps[0]);
+  cur = p;
+  if (ps[0] === 0) book.classList.add('cover');
+  animate(0, 180, 'right center', render);
+}
+
+function textPage(){ return spreadOf(cur).slice().reverse().find(p => TEXT[p]); }
+function update(){
+  const s = spreadOf(cur).filter(p => p >= 1), tp = textPage();
+  pg.textContent = s.join('–') + ' / ' + N;
+  $('prev').disabled = $('hitP').disabled = atStart();
+  $('next').disabled = $('hitN').disabled = atEnd();
+  $('edgeR').style.visibility = atEnd() ? 'hidden' : 'visible';
+  $('edgeL').style.visibility = (single || spreadOf(cur)[0] <= 1) ? 'hidden' : 'visible';
+  if (tp){
+    const t = TEXT[tp];
+    who.textContent = t.r ? t.r + ' 친구가 읽어요' : '이야기 들려주기';
+    playBtn.disabled = false;
+    note.textContent = AUDIO[tp] ? '' : '아직 녹음 전이라 임시로 기계 목소리가 읽어 줘요.';
+  } else { who.textContent = ''; playBtn.disabled = true; note.textContent = ''; }
+  playBtn.classList.toggle('on', playing);
+  playBtn.textContent = playing ? '■ 멈추기' : '🔊 들어 보기';
+}
+function stop(){ playing = false; try{ aud.pause(); }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} update(); }
+function nextAfter(ms){ setTimeout(() => { if (auto && !playing && !busy) next(); }, ms); }
+function afterFlip(){ if (auto) setTimeout(play, 350); }
+function done(){ playing = false; update(); if (auto) nextAfter(1000); }
+function play(){
+  const tp = textPage();
+  stop();
+  if (!tp){ if (auto && !atEnd()) nextAfter(2500); return; }
+  playing = true; update();
+  if (AUDIO[tp]){
+    aud.src = AUDIO[tp]; aud.onended = done;
+    aud.play().catch(() => { playing = false; update(); });
+  } else {
+    try{
+      const u = new SpeechSynthesisUtterance(TEXT[tp].t);
+      u.lang = 'ko-KR'; u.rate = 0.9; u.pitch = 1.2;
+      const ko = speechSynthesis.getVoices().find(v => /ko/i.test(v.lang)); if (ko) u.voice = ko;
+      u.onend = done; u.onerror = () => { playing = false; update(); };
+      speechSynthesis.speak(u);
+    }catch(e){ playing = false; note.textContent = '이 기기에서는 소리를 낼 수 없어요.'; update(); }
+  }
+}
+
+function layout(){
+  const s = innerWidth < 700 && innerHeight > innerWidth;
+  if (s === single) return;
+  const keep = spreadOf(cur).filter(p => p >= 1)[0] || 1;
+  single = s; wrap.classList.toggle('single', single);
+  cur = single ? keep : (keep <= 1 ? 1 : spreadOf(keep)[0]);
+  render();
+}
+let sx = null;
+book.addEventListener('pointerdown', e => { sx = e.clientX; });
+book.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 40){ e.preventDefault(); dx < 0 ? next() : prev(); swiped = true; setTimeout(() => swiped = false, 50); } });
+let swiped = false;
+$('hitN').onclick = () => { if (!swiped) next(); };
+$('hitP').onclick = () => { if (!swiped) prev(); };
+$('next').onclick = next; $('prev').onclick = prev;
+playBtn.onclick = () => playing ? stop() : play();
+autoBtn.onclick = () => { auto = !auto; autoBtn.setAttribute('aria-pressed', auto); if (auto) play(); else stop(); };
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') next();
+  if (e.key === 'ArrowLeft') prev();
+  if (e.key === ' '){ e.preventDefault(); playBtn.click(); }
+});
+const barEl = document.querySelector('.bar'); let barT = null;
+const isLand = () => matchMedia('(orientation:landscape) and (max-height:520px)').matches;
+const showBar = () => { barEl.classList.remove('barHide'); clearTimeout(barT); if (isLand()) barT = setTimeout(() => { if (!playing || auto) barEl.classList.add('barHide'); }, 3000); };
+['pointerdown','keydown'].forEach(ev => addEventListener(ev, showBar, true));
+addEventListener('resize', showBar); showBar();
+const fsBtn = $('fs'), de = document.documentElement;
+const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+if (document.fullscreenEnabled || document.webkitFullscreenEnabled) fsBtn.classList.add('ok');
+fsBtn.onclick = async () => {
+  try{
+    if (fsOn()) { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    else {
+      await (de.requestFullscreen || de.webkitRequestFullscreen).call(de);
+      try{ await screen.orientation.lock('landscape'); }catch(e){}
+    }
+  }catch(e){ note.textContent = '이 화면에서는 전체화면을 쓸 수 없어요.'; }
+};
+const SELF_URL = location.href.split('#')[0];
+if (/KAKAOTALK/i.test(navigator.userAgent)) {
+  $('kkGo').href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(SELF_URL);
+  if (!/iPhone|iPad|iPod/i.test(navigator.userAgent)) { $('kkGo').textContent = '브라우저로 크게 보기'; $('kk').querySelector('small').textContent = '· 안 되면 ⋮ 메뉴 → 다른 브라우저로 열기'; }
+  $('kk').classList.add('on');
+  /* kkAuto: 열리자마자 외부 브라우저로 열기 시도 (막히면 위 버튼이 남아요) */
+  const kkUrl = $('kkGo').href;
+  try { const f = document.createElement('iframe'); f.style.display = 'none'; f.src = kkUrl; document.body.appendChild(f); } catch (e) {}
+  setTimeout(() => { try { window.top.location.href = kkUrl; } catch (e) {} try { if (!document.hidden) location.href = kkUrl; } catch (e) {} }, 50);
+  $('kkX').onclick = e => { e.stopPropagation(); $('kk').classList.remove('on'); };
+}
+let fsTried = false;
+addEventListener('pointerdown', e => {
+  if (fsTried || fsOn() || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) return;
+  if (e.target.closest('.kk,.fs')) return;
+  if (!matchMedia('(pointer:coarse)').matches) return;
+  fsTried = true;
+  try{ const r = (de.requestFullscreen || de.webkitRequestFullscreen).call(de); if (r && r.catch) r.catch(()=>{}); }catch(err){}
+}, true);
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent), standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+let iosSeen = false; try { iosSeen = localStorage.getItem('iosTip') === '1'; } catch (e) {}
+if (isIOS && !standalone && !/KAKAOTALK/i.test(navigator.userAgent) && !iosSeen) { $('ios').classList.add('on'); setTimeout(() => $('ios').classList.remove('on'), 9000); }
+$('iosX').onclick = e => { e.stopPropagation(); $('ios').classList.remove('on'); try { localStorage.setItem('iosTip','1'); } catch (err) {} };
+const fsSync = () => { const on = fsOn(); fsBtn.setAttribute('aria-pressed', on); fsBtn.textContent = on ? '⛶ 전체화면 끄기' : '⛶ 전체화면'; setTimeout(layout, 50); };
+document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
+addEventListener('resize', layout);
+single = null; layout();
+}
+</script>
+</body>
+</html>
