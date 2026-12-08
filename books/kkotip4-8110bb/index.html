@@ -84,6 +84,17 @@ body{height:100dvh}
  .arw{bottom:50%;transform:translateY(50%)}
  .prev{left:-44px}.next{right:-44px}
 }
+.play,.tgl{white-space:nowrap}
+html.rot,html.rot body{overflow:hidden}
+html.rot body{position:fixed;top:0;left:0;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
+html.rot .stage{padding:2px 46px}
+html.rot .bar{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);padding:4px 6px;gap:6px;flex-wrap:nowrap;z-index:9;background:rgba(255,255,255,.88);border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:opacity .35s,transform .35s}
+html.rot .bar.barHide{opacity:0;pointer-events:none;transform:translate(-50%,12px)}
+html.rot .play{min-height:36px;font-size:15px;padding:0 14px;box-shadow:0 3px 0 var(--accd)}
+html.rot .tgl{min-height:36px;font-size:13px;padding:0 10px;white-space:nowrap}
+html.rot .who,html.rot .pg,html.rot .note,html.rot .edges{display:none}
+html.rot .arw{bottom:50%;transform:translateY(50%)}
+html.rot .prev{left:-44px}.next{right:-44px}
 }
 :fullscreen body,:-webkit-full-screen body{background:#ececec}
 .kk{display:none;position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:20;align-items:center;gap:8px;padding:6px 8px 6px 14px;background:#fff;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.2);font-size:14px;white-space:nowrap;max-width:calc(100vw - 16px)}
@@ -127,6 +138,7 @@ body{height:100dvh}
 <audio id="aud" preload="none"></audio>
 <script>
 {
+const isRot = () => document.documentElement.classList.contains('rot');
 const N = 53;
 /* 페이지별 읽을 글. r = 읽는 친구 */
 const TEXT = {
@@ -307,7 +319,8 @@ function play(){
 }
 
 function layout(){
-  const s = innerWidth < 700 && innerHeight > innerWidth;
+  document.documentElement.classList.toggle('rot', matchMedia('(orientation:portrait) and (max-width:700px)').matches);
+  const s = false;
   if (s === single) return;
   const keep = spreadOf(cur).filter(p => p >= 1)[0] || 1;
   single = s; wrap.classList.toggle('single', single);
@@ -315,8 +328,9 @@ function layout(){
   render();
 }
 let sx = null;
-book.addEventListener('pointerdown', e => { sx = e.clientX; });
-book.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 40){ e.preventDefault(); dx < 0 ? next() : prev(); swiped = true; setTimeout(() => swiped = false, 50); } });
+let sy = null;
+book.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+book.addEventListener('pointerup', e => { if (sx === null) return; const dx = isRot() ? (e.clientY - sy) : (e.clientX - sx); sx = null; if (Math.abs(dx) > 40){ e.preventDefault(); dx < 0 ? next() : prev(); swiped = true; setTimeout(() => swiped = false, 50); } });
 let swiped = false;
 $('hitN').onclick = () => { if (!swiped) next(); };
 $('hitP').onclick = () => { if (!swiped) prev(); };
@@ -329,7 +343,7 @@ document.addEventListener('keydown', e => {
   if (e.key === ' '){ e.preventDefault(); playBtn.click(); }
 });
 const barEl = document.querySelector('.bar'); let barT = null;
-const isLand = () => matchMedia('(orientation:landscape) and (max-height:520px)').matches;
+const isLand = () => isRot() || matchMedia('(orientation:landscape) and (max-height:520px)').matches;
 const showBar = () => { barEl.classList.remove('barHide'); clearTimeout(barT); if (isLand()) barT = setTimeout(() => { if (!playing || auto) barEl.classList.add('barHide'); }, 3000); };
 ['pointerdown','keydown'].forEach(ev => addEventListener(ev, showBar, true));
 addEventListener('resize', showBar); showBar();
